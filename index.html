@@ -1030,12 +1030,13 @@ var TurndownService = (function () {
   .step { color: var(--mark); font-weight: 600; }
 
   #input, #output {
-    min-height: 320px; padding: 18px 20px; border: 1px solid var(--rule);
+    height: 320px; padding: 18px 20px; border: 1px solid var(--rule);
     background: var(--field); border-radius: 2px; font-size: 16px; line-height: 1.6;
     overflow-y: auto; outline: none;
   }
   #input:focus, #output:focus { border-color: var(--mark); box-shadow: 0 0 0 3px var(--mark-soft); }
   #input { font-family: inherit; }
+  #input > :first-child, #input > :first-child > :first-child { margin-top: 0; }
   #input:empty:before {
     content: attr(data-placeholder); color: #b3aa9b; pointer-events: none;
   }
@@ -1220,6 +1221,45 @@ var TurndownService = (function () {
     }
   }
 
+  // The preview box shows the raw clipboard HTML, which often begins with an
+  // empty spacer paragraph the source app inserted — that renders as a blank
+  // gap above the first line. Strip empty p/div/o:p (and any leading <br> or
+  // blank text) for display, mirroring what convert() already does for output.
+  function cleanForDisplay(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    // Google Docs wraps everything in <b style="font-weight:normal"
+    // id="docs-internal-guid-…">. That inline <b> wrapping block <p> children
+    // makes the browser render an empty strut line box above the first
+    // paragraph — the phantom gap. Unwrap it so the <p>s sit directly in the box.
+    doc.body.querySelectorAll('b[id^="docs-internal-guid"]').forEach((b) => {
+      b.replaceWith(...Array.from(b.childNodes));
+    });
+    doc.body.querySelectorAll('p, div, o\\:p').forEach((el) => {
+      if (!el.textContent.trim() && !el.querySelector('img')) el.remove();
+    });
+    let n = doc.body.firstChild;
+    while (n && ((n.nodeType === 1 && n.nodeName === 'BR') ||
+                 (n.nodeType === 3 && !n.nodeValue.trim()))) {
+      const next = n.nextSibling; n.remove(); n = next;
+    }
+    // Source apps set the first paragraph's top margin as an INLINE style,
+    // which outranks any stylesheet rule. Zero it inline (and any top padding /
+    // leading <br>) down the leading element chain so the first line hugs the
+    // box padding no matter how deeply the source nests it.
+    let f = doc.body.firstElementChild;
+    while (f) {
+      f.style.marginTop = '0';
+      f.style.paddingTop = '0';
+      let c = f.firstChild;
+      while (c && ((c.nodeType === 1 && c.nodeName === 'BR') ||
+                   (c.nodeType === 3 && !c.nodeValue.trim()))) {
+        const nx = c.nextSibling; c.remove(); c = nx;
+      }
+      f = f.firstElementChild;
+    }
+    return doc.body.innerHTML;
+  }
+
   input.addEventListener('paste', (e) => {
     const html = e.clipboardData.getData('text/html');
     const text = e.clipboardData.getData('text/plain');
@@ -1227,7 +1267,7 @@ var TurndownService = (function () {
       e.preventDefault();
       // Show the rich text for reference; convert from the RAW clipboard html
       // (the browser would otherwise strip inline styles on re-read).
-      input.innerHTML = html;
+      input.innerHTML = cleanForDisplay(html);
       lastHtml = html;
       render(convert(html));
     } else {
