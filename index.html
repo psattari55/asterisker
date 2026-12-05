@@ -13,6 +13,33 @@
 <meta property="og:description" content="Paste from Word, Google Docs, or Apple Notes and get clean Markdown back. Private by design — it runs entirely in your browser.">
 <meta name="twitter:card" content="summary">
 <script>
+
+/*!
+ * Turndown — https://github.com/mixmark-io/turndown
+ *
+ * MIT License
+ *
+ * Copyright (c) 2017 Dom Christie
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 var TurndownService = (function () {
   'use strict';
 
@@ -1334,6 +1361,17 @@ var TurndownService = (function () {
   // blank text) for display, mirroring what convert() already does for output.
   function cleanForDisplay(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
+    // The pasted HTML is shown live in the page, so remove anything that
+    // could run: script-like elements, inline event handlers (onclick,
+    // onerror…), and javascript: links. Formatting is left untouched.
+    doc.body.querySelectorAll('script, iframe, object, embed, link, meta, style, base, form').forEach((el) => el.remove());
+    doc.body.querySelectorAll('*').forEach((el) => {
+      for (const attr of Array.from(el.attributes)) {
+        const name = attr.name.toLowerCase();
+        const value = attr.value.replace(/[\s\u0000-\u001f]+/g, '').toLowerCase();
+        if (name.startsWith('on') || value.startsWith('javascript:')) el.removeAttribute(attr.name);
+      }
+    });
     // Google Docs wraps everything in <b style="font-weight:normal"
     // id="docs-internal-guid-…">. That inline <b> wrapping block <p> children
     // makes the browser render an empty strut line box above the first
