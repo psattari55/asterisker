@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Asterisker — paste formatted text, get Markdown</title>
+<meta name="description" content="Paste formatted text from Word, Google Docs, or Apple Notes and get clean Markdown back — italics, bold, lists, and tables. Runs entirely in your browser; nothing is uploaded.">
+<meta name="theme-color" content="#faf7f0">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iI2ZhZjdmMCIvPjx0ZXh0IHg9IjE2IiB5PSIyNSIgZm9udC1zaXplPSIzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2MyNDEwYyIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyI+KjwvdGV4dD48L3N2Zz4=">
+<!-- Open Graph / link preview -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Asterisker — paste formatted text, get Markdown">
+<meta property="og:description" content="Paste from Word, Google Docs, or Apple Notes and get clean Markdown back. Private by design — it runs entirely in your browser.">
+<meta name="twitter:card" content="summary">
 <script>
 var TurndownService = (function () {
   'use strict';
@@ -1060,6 +1068,14 @@ var TurndownService = (function () {
   footer { margin-top: 40px; border-top: 1px solid var(--rule); padding-top: 18px; color: var(--muted); font-size: 14px; }
   footer b { color: var(--ink); font-weight: 600; }
   footer code { font-family: ui-monospace, Menlo, monospace; background: var(--mark-soft); padding: 1px 5px; border-radius: 2px; color: var(--mark); }
+  .support { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .support span { color: var(--muted); font-size: 13px; }
+  a.coffee {
+    flex: none; text-decoration: none; font-size: 14px; color: var(--paper);
+    background: var(--mark); border: 1px solid var(--mark); border-radius: 3px;
+    padding: 7px 14px; white-space: nowrap; transition: opacity .12s ease;
+  }
+  a.coffee:hover { opacity: 0.88; }
 </style>
 </head>
 <body>
@@ -1094,6 +1110,10 @@ var TurndownService = (function () {
 
   <footer>
     <b>How it works:</b> when you paste, your browser hands over a hidden HTML copy of the clipboard — the same formatting Word and Docs store internally. This reads that, not the visible text, which is why it knows what's italic. <b>Apple Notes</b> gives messier HTML than the others, so check its output, but it'll catch most emphasis.
+    <div class="support">
+      <span>Free, and private — everything runs in your browser. Nothing is ever uploaded.</span>
+      <a class="coffee" href="https://www.buymeacoffee.com/oreliosattari" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+    </div>
   </footer>
 </div>
 
@@ -1112,6 +1132,26 @@ var TurndownService = (function () {
     bulletListMarker: '-'
   });
 
+  // Turndown escapes any character that *could* be Markdown syntax (so its
+  // output round-trips safely): leading "1. " -> "1\. ", every "_" -> "\_",
+  // leading "-", "#", ">", "[", "]", etc. This tool has no round-trip — the
+  // source is rich text and the Markdown is the final product — so that
+  // escaping is pure noise (the reported "\." before list numbers, "\_" in
+  // snake_case). Replace it with a minimal escape that still guards the two
+  // characters this tool actually emits as syntax: * (emphasis) and ` (code).
+  td.escape = (s) => s
+    .replace(/\\/g, '\\\\')
+    .replace(/\*/g, '\\*')
+    .replace(/`/g, '\\`')
+    // Underscores: escape only at word boundaries, where a Markdown reader
+    // would treat them as emphasis (_word_ / __word__). Leave intraword ones
+    // (snake_case, file_name) untouched — those never trigger emphasis.
+    .replace(/_+/g, (m, i, str) => {
+      const before = str[i - 1], after = str[i + m.length];
+      const intraword = before && /\w/.test(before) && after && /\w/.test(after);
+      return intraword ? m : m.replace(/_/g, '\\_');
+    });
+
   // Word and Google Docs encode emphasis as inline CSS on <span>s
   // (font-style:italic / font-weight:bold), NOT as <em>/<strong> tags.
   // Turndown ignores those by default, so we rewrite the DOM first:
@@ -1125,6 +1165,23 @@ var TurndownService = (function () {
     // Remove empty spacer paragraphs/divs so real blocks each stand alone.
     root.querySelectorAll('p, div, o\\:p').forEach((el) => {
       if (!el.textContent.trim() && !el.querySelector('img')) el.remove();
+    });
+    // Apple Notes nests lists by placing the sub-<ul>/<ol> as a SIBLING of the
+    // <li> it belongs to (a direct child of the parent list) instead of inside
+    // it — invalid HTML that flattens on conversion. Move each stray sub-list
+    // into the <li> immediately before it, producing proper nesting.
+    root.querySelectorAll('ul > ul, ul > ol, ol > ul, ol > ol').forEach((sub) => {
+      let li = sub.previousElementSibling;
+      while (li && li.nodeName !== 'LI') li = li.previousElementSibling;
+      if (li) li.appendChild(sub);
+    });
+    // Google Docs wraps each list item's text in <p role="presentation">.
+    // That paragraph makes Turndown emit a blank line between items (a "loose"
+    // list), which breaks nesting in many renderers. Unwrap any <p> sitting
+    // directly inside an <li> so items are inline and the list stays tight.
+    root.querySelectorAll('li > p').forEach((p) => {
+      if (p.nextElementSibling) p.after(document.createTextNode(' '));
+      p.replaceWith(...p.childNodes);
     });
     // Google Docs wraps everything in <b style="font-weight:normal"> — that
     // outer <b> is a quirk and is NOT really bold. Unwrap such tags first.
@@ -1181,6 +1238,56 @@ var TurndownService = (function () {
     replacement: () => '\n\n'
   });
 
+  // Base Turndown has no table support, so a pasted table collapses into a
+  // stack of loose lines. Build a GitHub-flavored Markdown table instead.
+  // A dedicated instance converts each cell's inner content (to keep any
+  // bold/italic) without re-entering this table rule.
+  const tdCell = new TurndownService({
+    headingStyle: 'atx', emDelimiter: '*', strongDelimiter: '**', bulletListMarker: '-'
+  });
+  tdCell.escape = td.escape;
+  // Turndown's built-in list item indents nested content by 4 spaces and pads
+  // the marker to "-   ". Override with a tighter, more portable shape: a
+  // single space after the marker and 2-space indentation per nesting level,
+  // which is what hand-written Markdown uses and what renders most reliably.
+  td.addRule('tightListItem', {
+    filter: 'li',
+    replacement: function (content, node, options) {
+      content = content
+        .replace(/^\n+/, '')
+        .replace(/\n+$/, '\n')
+        .replace(/\n/gm, '\n  ');            // 2-space indent for nested lines
+      let prefix = options.bulletListMarker + ' ';
+      const parent = node.parentNode;
+      if (parent.nodeName === 'OL') {
+        const start = parent.getAttribute('start');
+        const index = Array.prototype.indexOf.call(parent.children, node);
+        prefix = (start ? Number(start) + index : index + 1) + '. ';
+      }
+      return prefix + content + (node.nextSibling && !/\n$/.test(content) ? '\n' : '');
+    }
+  });
+
+  td.addRule('gfmTable', {
+    filter: 'table',
+    replacement: function (content, node) {
+      const rows = Array.from(node.querySelectorAll('tr'));
+      if (!rows.length) return '\n\n' + content + '\n\n';
+      const cell = (el) => tdCell.turndown(el.innerHTML)
+        .replace(/\n+/g, ' ')        // a cell is a single line
+        .replace(/\|/g, '\\|')       // escape pipes so they don't split cells
+        .replace(/\s+/g, ' ').trim();
+      const matrix = rows.map((r) =>
+        Array.from(r.querySelectorAll(':scope > th, :scope > td')).map(cell));
+      const cols = Math.max(...matrix.map((r) => r.length));
+      matrix.forEach((r) => { while (r.length < cols) r.push(''); });
+      const line = (cells) => '| ' + cells.join(' | ') + ' |';
+      const sep = '| ' + Array(cols).fill('---').join(' | ') + ' |';
+      const body = matrix.slice(1).map(line).join('\n');
+      return '\n\n' + line(matrix[0]) + '\n' + sep + (body ? '\n' + body : '') + '\n\n';
+    }
+  });
+
   function convert(html) {
     if (!html) return '';
     // Parse into a detached DOM so we can normalize before converting.
@@ -1204,7 +1311,7 @@ var TurndownService = (function () {
            .replace(/^[ \t]+$/gm, '')             // whitespace-only lines -> empty
            .replace(/[ \t]+\n/g, '\n')            // trailing spaces before breaks
            .replace(/\n{3,}/g, '\n\n')            // collapse blank-line runs
-           .replace(/[ \t]{2,}/g, ' ')            // collapse internal double spaces
+           .replace(/(\S)[ \t]{2,}/g, '$1 ')      // collapse doubles AFTER text, but keep leading indent (nested lists)
            .trim();
     return md;
   }
