@@ -5,8 +5,12 @@
 ## What else it does
 
 - **Unicode math, automatically.** LaTeX-style equations in the paste — delimited with `$$…$$`, `$…$`, `\[…\]`, or `\(…\)` — come out as plain Unicode that reads anywhere: `\frac{a}{b}` → `a/b`, `c^2` → `c²`, `\alpha` → `α`, `\sqrt{x}` → `√(x)`. A lone variable in a sentence keeps its italics: `$c$` → `*c*`. Only delimited math is touched, so ordinary prose and prices like `$5` are left alone.
-- **Blockquote.** Tick **Wrap as blockquote** to put `> ` before every line, blank lines included, so the output is one continuous Markdown blockquote.
+- **Blockquote.** Turn on the **Blockquote** switch to put `> ` before every line, blank lines included, so the output is one continuous Markdown blockquote.
 - **Copy formatted.** The return trip: it turns the Markdown back into formatted text — bold, italics, headings, lists, tables, links — ready to paste into Word, Google Docs, Notes, or email. **Copy Markdown** copies the Markdown itself, exactly as shown.
+
+## Reading the margin
+
+Beside the Markdown runs a thin rail with one tick for every italic (pale) and every bold (orange), placed where it falls in the text from start to end — a quick check that the formatting was caught. The bar at the bottom counts the words, italics, and bolds.
 
 ## Why it's different
 
@@ -17,7 +21,7 @@
 ## Using it
 
 1. Open the page.
-2. Paste your formatted text into the left box.
+2. Paste your formatted text anywhere on the page.
 3. Click **Copy Markdown**.
 
 ## What it handles
