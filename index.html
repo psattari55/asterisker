@@ -15,7 +15,6 @@
 <meta property="og:description" content="Paste from Word, Google Docs, or Apple Notes and get clean Markdown back. Private by design — it runs entirely in your browser.">
 <meta name="twitter:card" content="summary">
 <script>
-
 /*!
  * Turndown — https://github.com/mixmark-io/turndown
  *
@@ -41,7 +40,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 var TurndownService = (function () {
   'use strict';
 
@@ -1018,6 +1016,16 @@ var TurndownService = (function () {
 }());
 
 </script>
+<script>
+/*! marked — https://github.com/markedjs/marked — MIT License, Copyright (c) 2018+ Christopher Jeffrey, Kevin Jones and contributors */
+/**
+ * marked v12.0.2 - a markdown parser
+ * Copyright (c) 2011-2024, Christopher Jeffrey. (MIT Licensed)
+ * https://github.com/markedjs/marked
+ */
+!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t((e="undefined"!=typeof globalThis?globalThis:e||self).marked={})}(this,(function(e){"use strict";function t(){return{async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null}}function n(t){e.defaults=t}e.defaults={async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null};const s=/[&<>"']/,r=new RegExp(s.source,"g"),i=/[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/,l=new RegExp(i.source,"g"),o={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"},a=e=>o[e];function c(e,t){if(t){if(s.test(e))return e.replace(r,a)}else if(i.test(e))return e.replace(l,a);return e}const h=/&(#(?:\d+)|(?:#x[0-9A-Fa-f]+)|(?:\w+));?/gi;function p(e){return e.replace(h,((e,t)=>"colon"===(t=t.toLowerCase())?":":"#"===t.charAt(0)?"x"===t.charAt(1)?String.fromCharCode(parseInt(t.substring(2),16)):String.fromCharCode(+t.substring(1)):""))}const u=/(^|[^\[])\^/g;function k(e,t){let n="string"==typeof e?e:e.source;t=t||"";const s={replace:(e,t)=>{let r="string"==typeof t?t:t.source;return r=r.replace(u,"$1"),n=n.replace(e,r),s},getRegex:()=>new RegExp(n,t)};return s}function g(e){try{e=encodeURI(e).replace(/%25/g,"%")}catch(e){return null}return e}const f={exec:()=>null};function d(e,t){const n=e.replace(/\|/g,((e,t,n)=>{let s=!1,r=t;for(;--r>=0&&"\\"===n[r];)s=!s;return s?"|":" |"})).split(/ \|/);let s=0;if(n[0].trim()||n.shift(),n.length>0&&!n[n.length-1].trim()&&n.pop(),t)if(n.length>t)n.splice(t);else for(;n.length<t;)n.push("");for(;s<n.length;s++)n[s]=n[s].trim().replace(/\\\|/g,"|");return n}function x(e,t,n){const s=e.length;if(0===s)return"";let r=0;for(;r<s;){const i=e.charAt(s-r-1);if(i!==t||n){if(i===t||!n)break;r++}else r++}return e.slice(0,s-r)}function b(e,t,n,s){const r=t.href,i=t.title?c(t.title):null,l=e[1].replace(/\\([\[\]])/g,"$1");if("!"!==e[0].charAt(0)){s.state.inLink=!0;const e={type:"link",raw:n,href:r,title:i,text:l,tokens:s.inlineTokens(l)};return s.state.inLink=!1,e}return{type:"image",raw:n,href:r,title:i,text:c(l)}}class w{options;rules;lexer;constructor(t){this.options=t||e.defaults}space(e){const t=this.rules.block.newline.exec(e);if(t&&t[0].length>0)return{type:"space",raw:t[0]}}code(e){const t=this.rules.block.code.exec(e);if(t){const e=t[0].replace(/^ {1,4}/gm,"");return{type:"code",raw:t[0],codeBlockStyle:"indented",text:this.options.pedantic?e:x(e,"\n")}}}fences(e){const t=this.rules.block.fences.exec(e);if(t){const e=t[0],n=function(e,t){const n=e.match(/^(\s+)(?:```)/);if(null===n)return t;const s=n[1];return t.split("\n").map((e=>{const t=e.match(/^\s+/);if(null===t)return e;const[n]=t;return n.length>=s.length?e.slice(s.length):e})).join("\n")}(e,t[3]||"");return{type:"code",raw:e,lang:t[2]?t[2].trim().replace(this.rules.inline.anyPunctuation,"$1"):t[2],text:n}}}heading(e){const t=this.rules.block.heading.exec(e);if(t){let e=t[2].trim();if(/#$/.test(e)){const t=x(e,"#");this.options.pedantic?e=t.trim():t&&!/ $/.test(t)||(e=t.trim())}return{type:"heading",raw:t[0],depth:t[1].length,text:e,tokens:this.lexer.inline(e)}}}hr(e){const t=this.rules.block.hr.exec(e);if(t)return{type:"hr",raw:t[0]}}blockquote(e){const t=this.rules.block.blockquote.exec(e);if(t){let e=t[0].replace(/\n {0,3}((?:=+|-+) *)(?=\n|$)/g,"\n    $1");e=x(e.replace(/^ *>[ \t]?/gm,""),"\n");const n=this.lexer.state.top;this.lexer.state.top=!0;const s=this.lexer.blockTokens(e);return this.lexer.state.top=n,{type:"blockquote",raw:t[0],tokens:s,text:e}}}list(e){let t=this.rules.block.list.exec(e);if(t){let n=t[1].trim();const s=n.length>1,r={type:"list",raw:"",ordered:s,start:s?+n.slice(0,-1):"",loose:!1,items:[]};n=s?`\\d{1,9}\\${n.slice(-1)}`:`\\${n}`,this.options.pedantic&&(n=s?n:"[*+-]");const i=new RegExp(`^( {0,3}${n})((?:[\t ][^\\n]*)?(?:\\n|$))`);let l="",o="",a=!1;for(;e;){let n=!1;if(!(t=i.exec(e)))break;if(this.rules.block.hr.test(e))break;l=t[0],e=e.substring(l.length);let s=t[2].split("\n",1)[0].replace(/^\t+/,(e=>" ".repeat(3*e.length))),c=e.split("\n",1)[0],h=0;this.options.pedantic?(h=2,o=s.trimStart()):(h=t[2].search(/[^ ]/),h=h>4?1:h,o=s.slice(h),h+=t[1].length);let p=!1;if(!s&&/^ *$/.test(c)&&(l+=c+"\n",e=e.substring(c.length+1),n=!0),!n){const t=new RegExp(`^ {0,${Math.min(3,h-1)}}(?:[*+-]|\\d{1,9}[.)])((?:[ \t][^\\n]*)?(?:\\n|$))`),n=new RegExp(`^ {0,${Math.min(3,h-1)}}((?:- *){3,}|(?:_ *){3,}|(?:\\* *){3,})(?:\\n+|$)`),r=new RegExp(`^ {0,${Math.min(3,h-1)}}(?:\`\`\`|~~~)`),i=new RegExp(`^ {0,${Math.min(3,h-1)}}#`);for(;e;){const a=e.split("\n",1)[0];if(c=a,this.options.pedantic&&(c=c.replace(/^ {1,4}(?=( {4})*[^ ])/g,"  ")),r.test(c))break;if(i.test(c))break;if(t.test(c))break;if(n.test(e))break;if(c.search(/[^ ]/)>=h||!c.trim())o+="\n"+c.slice(h);else{if(p)break;if(s.search(/[^ ]/)>=4)break;if(r.test(s))break;if(i.test(s))break;if(n.test(s))break;o+="\n"+c}p||c.trim()||(p=!0),l+=a+"\n",e=e.substring(a.length+1),s=c.slice(h)}}r.loose||(a?r.loose=!0:/\n *\n *$/.test(l)&&(a=!0));let u,k=null;this.options.gfm&&(k=/^\[[ xX]\] /.exec(o),k&&(u="[ ] "!==k[0],o=o.replace(/^\[[ xX]\] +/,""))),r.items.push({type:"list_item",raw:l,task:!!k,checked:u,loose:!1,text:o,tokens:[]}),r.raw+=l}r.items[r.items.length-1].raw=l.trimEnd(),r.items[r.items.length-1].text=o.trimEnd(),r.raw=r.raw.trimEnd();for(let e=0;e<r.items.length;e++)if(this.lexer.state.top=!1,r.items[e].tokens=this.lexer.blockTokens(r.items[e].text,[]),!r.loose){const t=r.items[e].tokens.filter((e=>"space"===e.type)),n=t.length>0&&t.some((e=>/\n.*\n/.test(e.raw)));r.loose=n}if(r.loose)for(let e=0;e<r.items.length;e++)r.items[e].loose=!0;return r}}html(e){const t=this.rules.block.html.exec(e);if(t){return{type:"html",block:!0,raw:t[0],pre:"pre"===t[1]||"script"===t[1]||"style"===t[1],text:t[0]}}}def(e){const t=this.rules.block.def.exec(e);if(t){const e=t[1].toLowerCase().replace(/\s+/g," "),n=t[2]?t[2].replace(/^<(.*)>$/,"$1").replace(this.rules.inline.anyPunctuation,"$1"):"",s=t[3]?t[3].substring(1,t[3].length-1).replace(this.rules.inline.anyPunctuation,"$1"):t[3];return{type:"def",tag:e,raw:t[0],href:n,title:s}}}table(e){const t=this.rules.block.table.exec(e);if(!t)return;if(!/[:|]/.test(t[2]))return;const n=d(t[1]),s=t[2].replace(/^\||\| *$/g,"").split("|"),r=t[3]&&t[3].trim()?t[3].replace(/\n[ \t]*$/,"").split("\n"):[],i={type:"table",raw:t[0],header:[],align:[],rows:[]};if(n.length===s.length){for(const e of s)/^ *-+: *$/.test(e)?i.align.push("right"):/^ *:-+: *$/.test(e)?i.align.push("center"):/^ *:-+ *$/.test(e)?i.align.push("left"):i.align.push(null);for(const e of n)i.header.push({text:e,tokens:this.lexer.inline(e)});for(const e of r)i.rows.push(d(e,i.header.length).map((e=>({text:e,tokens:this.lexer.inline(e)}))));return i}}lheading(e){const t=this.rules.block.lheading.exec(e);if(t)return{type:"heading",raw:t[0],depth:"="===t[2].charAt(0)?1:2,text:t[1],tokens:this.lexer.inline(t[1])}}paragraph(e){const t=this.rules.block.paragraph.exec(e);if(t){const e="\n"===t[1].charAt(t[1].length-1)?t[1].slice(0,-1):t[1];return{type:"paragraph",raw:t[0],text:e,tokens:this.lexer.inline(e)}}}text(e){const t=this.rules.block.text.exec(e);if(t)return{type:"text",raw:t[0],text:t[0],tokens:this.lexer.inline(t[0])}}escape(e){const t=this.rules.inline.escape.exec(e);if(t)return{type:"escape",raw:t[0],text:c(t[1])}}tag(e){const t=this.rules.inline.tag.exec(e);if(t)return!this.lexer.state.inLink&&/^<a /i.test(t[0])?this.lexer.state.inLink=!0:this.lexer.state.inLink&&/^<\/a>/i.test(t[0])&&(this.lexer.state.inLink=!1),!this.lexer.state.inRawBlock&&/^<(pre|code|kbd|script)(\s|>)/i.test(t[0])?this.lexer.state.inRawBlock=!0:this.lexer.state.inRawBlock&&/^<\/(pre|code|kbd|script)(\s|>)/i.test(t[0])&&(this.lexer.state.inRawBlock=!1),{type:"html",raw:t[0],inLink:this.lexer.state.inLink,inRawBlock:this.lexer.state.inRawBlock,block:!1,text:t[0]}}link(e){const t=this.rules.inline.link.exec(e);if(t){const e=t[2].trim();if(!this.options.pedantic&&/^</.test(e)){if(!/>$/.test(e))return;const t=x(e.slice(0,-1),"\\");if((e.length-t.length)%2==0)return}else{const e=function(e,t){if(-1===e.indexOf(t[1]))return-1;let n=0;for(let s=0;s<e.length;s++)if("\\"===e[s])s++;else if(e[s]===t[0])n++;else if(e[s]===t[1]&&(n--,n<0))return s;return-1}(t[2],"()");if(e>-1){const n=(0===t[0].indexOf("!")?5:4)+t[1].length+e;t[2]=t[2].substring(0,e),t[0]=t[0].substring(0,n).trim(),t[3]=""}}let n=t[2],s="";if(this.options.pedantic){const e=/^([^'"]*[^\s])\s+(['"])(.*)\2/.exec(n);e&&(n=e[1],s=e[3])}else s=t[3]?t[3].slice(1,-1):"";return n=n.trim(),/^</.test(n)&&(n=this.options.pedantic&&!/>$/.test(e)?n.slice(1):n.slice(1,-1)),b(t,{href:n?n.replace(this.rules.inline.anyPunctuation,"$1"):n,title:s?s.replace(this.rules.inline.anyPunctuation,"$1"):s},t[0],this.lexer)}}reflink(e,t){let n;if((n=this.rules.inline.reflink.exec(e))||(n=this.rules.inline.nolink.exec(e))){const e=t[(n[2]||n[1]).replace(/\s+/g," ").toLowerCase()];if(!e){const e=n[0].charAt(0);return{type:"text",raw:e,text:e}}return b(n,e,n[0],this.lexer)}}emStrong(e,t,n=""){let s=this.rules.inline.emStrongLDelim.exec(e);if(!s)return;if(s[3]&&n.match(/[\p{L}\p{N}]/u))return;if(!(s[1]||s[2]||"")||!n||this.rules.inline.punctuation.exec(n)){const n=[...s[0]].length-1;let r,i,l=n,o=0;const a="*"===s[0][0]?this.rules.inline.emStrongRDelimAst:this.rules.inline.emStrongRDelimUnd;for(a.lastIndex=0,t=t.slice(-1*e.length+n);null!=(s=a.exec(t));){if(r=s[1]||s[2]||s[3]||s[4]||s[5]||s[6],!r)continue;if(i=[...r].length,s[3]||s[4]){l+=i;continue}if((s[5]||s[6])&&n%3&&!((n+i)%3)){o+=i;continue}if(l-=i,l>0)continue;i=Math.min(i,i+l+o);const t=[...s[0]][0].length,a=e.slice(0,n+s.index+t+i);if(Math.min(n,i)%2){const e=a.slice(1,-1);return{type:"em",raw:a,text:e,tokens:this.lexer.inlineTokens(e)}}const c=a.slice(2,-2);return{type:"strong",raw:a,text:c,tokens:this.lexer.inlineTokens(c)}}}}codespan(e){const t=this.rules.inline.code.exec(e);if(t){let e=t[2].replace(/\n/g," ");const n=/[^ ]/.test(e),s=/^ /.test(e)&&/ $/.test(e);return n&&s&&(e=e.substring(1,e.length-1)),e=c(e,!0),{type:"codespan",raw:t[0],text:e}}}br(e){const t=this.rules.inline.br.exec(e);if(t)return{type:"br",raw:t[0]}}del(e){const t=this.rules.inline.del.exec(e);if(t)return{type:"del",raw:t[0],text:t[2],tokens:this.lexer.inlineTokens(t[2])}}autolink(e){const t=this.rules.inline.autolink.exec(e);if(t){let e,n;return"@"===t[2]?(e=c(t[1]),n="mailto:"+e):(e=c(t[1]),n=e),{type:"link",raw:t[0],text:e,href:n,tokens:[{type:"text",raw:e,text:e}]}}}url(e){let t;if(t=this.rules.inline.url.exec(e)){let e,n;if("@"===t[2])e=c(t[0]),n="mailto:"+e;else{let s;do{s=t[0],t[0]=this.rules.inline._backpedal.exec(t[0])?.[0]??""}while(s!==t[0]);e=c(t[0]),n="www."===t[1]?"http://"+t[0]:t[0]}return{type:"link",raw:t[0],text:e,href:n,tokens:[{type:"text",raw:e,text:e}]}}}inlineText(e){const t=this.rules.inline.text.exec(e);if(t){let e;return e=this.lexer.state.inRawBlock?t[0]:c(t[0]),{type:"text",raw:t[0],text:e}}}}const m=/^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/,y=/(?:[*+-]|\d{1,9}[.)])/,$=k(/^(?!bull |blockCode|fences|blockquote|heading|html)((?:.|\n(?!\s*?\n|bull |blockCode|fences|blockquote|heading|html))+?)\n {0,3}(=+|-+) *(?:\n+|$)/).replace(/bull/g,y).replace(/blockCode/g,/ {4}/).replace(/fences/g,/ {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g,/ {0,3}>/).replace(/heading/g,/ {0,3}#{1,6}/).replace(/html/g,/ {0,3}<[^\n>]+>\n/).getRegex(),z=/^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table| +\n)[^\n]+)*)/,T=/(?!\s*\])(?:\\.|[^\[\]\\])+/,R=k(/^ {0,3}\[(label)\]: *(?:\n *)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n *)?| *\n *)(title))? *(?:\n+|$)/).replace("label",T).replace("title",/(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex(),_=k(/^( {0,3}bull)([ \t][^\n]+?)?(?:\n|$)/).replace(/bull/g,y).getRegex(),A="address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul",S=/<!--(?:-?>|[\s\S]*?(?:-->|$))/,I=k("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n+|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>\\n*|$)|<![A-Z][\\s\\S]*?(?:>\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n *)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$))","i").replace("comment",S).replace("tag",A).replace("attribute",/ +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex(),E=k(z).replace("hr",m).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("|lheading","").replace("|table","").replace("blockquote"," {0,3}>").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list"," {0,3}(?:[*+-]|1[.)]) ").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",A).getRegex(),q={blockquote:k(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph",E).getRegex(),code:/^( {4}[^\n]+(?:\n(?: *(?:\n|$))*)?)+/,def:R,fences:/^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}\1[~`]* *(?=\n|$)|$)/,heading:/^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/,hr:m,html:I,lheading:$,list:_,newline:/^(?: *(?:\n|$))+/,paragraph:E,table:f,text:/^[^\n]+/},Z=k("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr",m).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("blockquote"," {0,3}>").replace("code"," {4}[^\\n]").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list"," {0,3}(?:[*+-]|1[.)]) ").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",A).getRegex(),L={...q,table:Z,paragraph:k(z).replace("hr",m).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("|lheading","").replace("table",Z).replace("blockquote"," {0,3}>").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list"," {0,3}(?:[*+-]|1[.)]) ").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",A).getRegex()},P={...q,html:k("^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:\"[^\"]*\"|'[^']*'|\\s[^'\"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))").replace("comment",S).replace(/tag/g,"(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(),def:/^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/,heading:/^(#{1,6})(.*)(?:\n+|$)/,fences:f,lheading:/^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/,paragraph:k(z).replace("hr",m).replace("heading"," *#{1,6} *[^\n]").replace("lheading",$).replace("|table","").replace("blockquote"," {0,3}>").replace("|fences","").replace("|list","").replace("|html","").replace("|tag","").getRegex()},Q=/^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/,v=/^( {2,}|\\)\n(?!\s*$)/,B="\\p{P}\\p{S}",C=k(/^((?![*_])[\spunctuation])/,"u").replace(/punctuation/g,B).getRegex(),M=k(/^(?:\*+(?:((?!\*)[punct])|[^\s*]))|^_+(?:((?!_)[punct])|([^\s_]))/,"u").replace(/punct/g,B).getRegex(),O=k("^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)[punct](\\*+)(?=[\\s]|$)|[^punct\\s](\\*+)(?!\\*)(?=[punct\\s]|$)|(?!\\*)[punct\\s](\\*+)(?=[^punct\\s])|[\\s](\\*+)(?!\\*)(?=[punct])|(?!\\*)[punct](\\*+)(?!\\*)(?=[punct])|[^punct\\s](\\*+)(?=[^punct\\s])","gu").replace(/punct/g,B).getRegex(),D=k("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)[punct](_+)(?=[\\s]|$)|[^punct\\s](_+)(?!_)(?=[punct\\s]|$)|(?!_)[punct\\s](_+)(?=[^punct\\s])|[\\s](_+)(?!_)(?=[punct])|(?!_)[punct](_+)(?!_)(?=[punct])","gu").replace(/punct/g,B).getRegex(),j=k(/\\([punct])/,"gu").replace(/punct/g,B).getRegex(),H=k(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme",/[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email",/[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex(),U=k(S).replace("(?:--\x3e|$)","--\x3e").getRegex(),X=k("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment",U).replace("attribute",/\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex(),F=/(?:\[(?:\\.|[^\[\]\\])*\]|\\.|`[^`]*`|[^\[\]\\`])*?/,N=k(/^!?\[(label)\]\(\s*(href)(?:\s+(title))?\s*\)/).replace("label",F).replace("href",/<(?:\\.|[^\n<>\\])+>|[^\s\x00-\x1f]*/).replace("title",/"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex(),G=k(/^!?\[(label)\]\[(ref)\]/).replace("label",F).replace("ref",T).getRegex(),J=k(/^!?\[(ref)\](?:\[\])?/).replace("ref",T).getRegex(),K={_backpedal:f,anyPunctuation:j,autolink:H,blockSkip:/\[[^[\]]*?\]\([^\(\)]*?\)|`[^`]*?`|<[^<>]*?>/g,br:v,code:/^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/,del:f,emStrongLDelim:M,emStrongRDelimAst:O,emStrongRDelimUnd:D,escape:Q,link:N,nolink:J,punctuation:C,reflink:G,reflinkSearch:k("reflink|nolink(?!\\()","g").replace("reflink",G).replace("nolink",J).getRegex(),tag:X,text:/^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/,url:f},V={...K,link:k(/^!?\[(label)\]\((.*?)\)/).replace("label",F).getRegex(),reflink:k(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label",F).getRegex()},W={...K,escape:k(Q).replace("])","~|])").getRegex(),url:k(/^((?:ftp|https?):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/,"i").replace("email",/[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])/).getRegex(),_backpedal:/(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/,del:/^(~~?)(?=[^\s~])([\s\S]*?[^\s~])\1(?=[^~]|$)/,text:/^([`~]+|[^`~])(?:(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|https?:\/\/|ftp:\/\/|www\.|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)))/},Y={...W,br:k(v).replace("{2,}","*").getRegex(),text:k(W.text).replace("\\b_","\\b_| {2,}\\n").replace(/\{2,\}/g,"*").getRegex()},ee={normal:q,gfm:L,pedantic:P},te={normal:K,gfm:W,breaks:Y,pedantic:V};class ne{tokens;options;state;tokenizer;inlineQueue;constructor(t){this.tokens=[],this.tokens.links=Object.create(null),this.options=t||e.defaults,this.options.tokenizer=this.options.tokenizer||new w,this.tokenizer=this.options.tokenizer,this.tokenizer.options=this.options,this.tokenizer.lexer=this,this.inlineQueue=[],this.state={inLink:!1,inRawBlock:!1,top:!0};const n={block:ee.normal,inline:te.normal};this.options.pedantic?(n.block=ee.pedantic,n.inline=te.pedantic):this.options.gfm&&(n.block=ee.gfm,this.options.breaks?n.inline=te.breaks:n.inline=te.gfm),this.tokenizer.rules=n}static get rules(){return{block:ee,inline:te}}static lex(e,t){return new ne(t).lex(e)}static lexInline(e,t){return new ne(t).inlineTokens(e)}lex(e){e=e.replace(/\r\n|\r/g,"\n"),this.blockTokens(e,this.tokens);for(let e=0;e<this.inlineQueue.length;e++){const t=this.inlineQueue[e];this.inlineTokens(t.src,t.tokens)}return this.inlineQueue=[],this.tokens}blockTokens(e,t=[]){let n,s,r,i;for(e=this.options.pedantic?e.replace(/\t/g,"    ").replace(/^ +$/gm,""):e.replace(/^( *)(\t+)/gm,((e,t,n)=>t+"    ".repeat(n.length)));e;)if(!(this.options.extensions&&this.options.extensions.block&&this.options.extensions.block.some((s=>!!(n=s.call({lexer:this},e,t))&&(e=e.substring(n.raw.length),t.push(n),!0)))))if(n=this.tokenizer.space(e))e=e.substring(n.raw.length),1===n.raw.length&&t.length>0?t[t.length-1].raw+="\n":t.push(n);else if(n=this.tokenizer.code(e))e=e.substring(n.raw.length),s=t[t.length-1],!s||"paragraph"!==s.type&&"text"!==s.type?t.push(n):(s.raw+="\n"+n.raw,s.text+="\n"+n.text,this.inlineQueue[this.inlineQueue.length-1].src=s.text);else if(n=this.tokenizer.fences(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.heading(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.hr(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.blockquote(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.list(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.html(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.def(e))e=e.substring(n.raw.length),s=t[t.length-1],!s||"paragraph"!==s.type&&"text"!==s.type?this.tokens.links[n.tag]||(this.tokens.links[n.tag]={href:n.href,title:n.title}):(s.raw+="\n"+n.raw,s.text+="\n"+n.raw,this.inlineQueue[this.inlineQueue.length-1].src=s.text);else if(n=this.tokenizer.table(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.lheading(e))e=e.substring(n.raw.length),t.push(n);else{if(r=e,this.options.extensions&&this.options.extensions.startBlock){let t=1/0;const n=e.slice(1);let s;this.options.extensions.startBlock.forEach((e=>{s=e.call({lexer:this},n),"number"==typeof s&&s>=0&&(t=Math.min(t,s))})),t<1/0&&t>=0&&(r=e.substring(0,t+1))}if(this.state.top&&(n=this.tokenizer.paragraph(r)))s=t[t.length-1],i&&"paragraph"===s.type?(s.raw+="\n"+n.raw,s.text+="\n"+n.text,this.inlineQueue.pop(),this.inlineQueue[this.inlineQueue.length-1].src=s.text):t.push(n),i=r.length!==e.length,e=e.substring(n.raw.length);else if(n=this.tokenizer.text(e))e=e.substring(n.raw.length),s=t[t.length-1],s&&"text"===s.type?(s.raw+="\n"+n.raw,s.text+="\n"+n.text,this.inlineQueue.pop(),this.inlineQueue[this.inlineQueue.length-1].src=s.text):t.push(n);else if(e){const t="Infinite loop on byte: "+e.charCodeAt(0);if(this.options.silent){console.error(t);break}throw new Error(t)}}return this.state.top=!0,t}inline(e,t=[]){return this.inlineQueue.push({src:e,tokens:t}),t}inlineTokens(e,t=[]){let n,s,r,i,l,o,a=e;if(this.tokens.links){const e=Object.keys(this.tokens.links);if(e.length>0)for(;null!=(i=this.tokenizer.rules.inline.reflinkSearch.exec(a));)e.includes(i[0].slice(i[0].lastIndexOf("[")+1,-1))&&(a=a.slice(0,i.index)+"["+"a".repeat(i[0].length-2)+"]"+a.slice(this.tokenizer.rules.inline.reflinkSearch.lastIndex))}for(;null!=(i=this.tokenizer.rules.inline.blockSkip.exec(a));)a=a.slice(0,i.index)+"["+"a".repeat(i[0].length-2)+"]"+a.slice(this.tokenizer.rules.inline.blockSkip.lastIndex);for(;null!=(i=this.tokenizer.rules.inline.anyPunctuation.exec(a));)a=a.slice(0,i.index)+"++"+a.slice(this.tokenizer.rules.inline.anyPunctuation.lastIndex);for(;e;)if(l||(o=""),l=!1,!(this.options.extensions&&this.options.extensions.inline&&this.options.extensions.inline.some((s=>!!(n=s.call({lexer:this},e,t))&&(e=e.substring(n.raw.length),t.push(n),!0)))))if(n=this.tokenizer.escape(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.tag(e))e=e.substring(n.raw.length),s=t[t.length-1],s&&"text"===n.type&&"text"===s.type?(s.raw+=n.raw,s.text+=n.text):t.push(n);else if(n=this.tokenizer.link(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.reflink(e,this.tokens.links))e=e.substring(n.raw.length),s=t[t.length-1],s&&"text"===n.type&&"text"===s.type?(s.raw+=n.raw,s.text+=n.text):t.push(n);else if(n=this.tokenizer.emStrong(e,a,o))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.codespan(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.br(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.del(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.autolink(e))e=e.substring(n.raw.length),t.push(n);else if(this.state.inLink||!(n=this.tokenizer.url(e))){if(r=e,this.options.extensions&&this.options.extensions.startInline){let t=1/0;const n=e.slice(1);let s;this.options.extensions.startInline.forEach((e=>{s=e.call({lexer:this},n),"number"==typeof s&&s>=0&&(t=Math.min(t,s))})),t<1/0&&t>=0&&(r=e.substring(0,t+1))}if(n=this.tokenizer.inlineText(r))e=e.substring(n.raw.length),"_"!==n.raw.slice(-1)&&(o=n.raw.slice(-1)),l=!0,s=t[t.length-1],s&&"text"===s.type?(s.raw+=n.raw,s.text+=n.text):t.push(n);else if(e){const t="Infinite loop on byte: "+e.charCodeAt(0);if(this.options.silent){console.error(t);break}throw new Error(t)}}else e=e.substring(n.raw.length),t.push(n);return t}}class se{options;constructor(t){this.options=t||e.defaults}code(e,t,n){const s=(t||"").match(/^\S*/)?.[0];return e=e.replace(/\n$/,"")+"\n",s?'<pre><code class="language-'+c(s)+'">'+(n?e:c(e,!0))+"</code></pre>\n":"<pre><code>"+(n?e:c(e,!0))+"</code></pre>\n"}blockquote(e){return`<blockquote>\n${e}</blockquote>\n`}html(e,t){return e}heading(e,t,n){return`<h${t}>${e}</h${t}>\n`}hr(){return"<hr>\n"}list(e,t,n){const s=t?"ol":"ul";return"<"+s+(t&&1!==n?' start="'+n+'"':"")+">\n"+e+"</"+s+">\n"}listitem(e,t,n){return`<li>${e}</li>\n`}checkbox(e){return"<input "+(e?'checked="" ':"")+'disabled="" type="checkbox">'}paragraph(e){return`<p>${e}</p>\n`}table(e,t){return t&&(t=`<tbody>${t}</tbody>`),"<table>\n<thead>\n"+e+"</thead>\n"+t+"</table>\n"}tablerow(e){return`<tr>\n${e}</tr>\n`}tablecell(e,t){const n=t.header?"th":"td";return(t.align?`<${n} align="${t.align}">`:`<${n}>`)+e+`</${n}>\n`}strong(e){return`<strong>${e}</strong>`}em(e){return`<em>${e}</em>`}codespan(e){return`<code>${e}</code>`}br(){return"<br>"}del(e){return`<del>${e}</del>`}link(e,t,n){const s=g(e);if(null===s)return n;let r='<a href="'+(e=s)+'"';return t&&(r+=' title="'+t+'"'),r+=">"+n+"</a>",r}image(e,t,n){const s=g(e);if(null===s)return n;let r=`<img src="${e=s}" alt="${n}"`;return t&&(r+=` title="${t}"`),r+=">",r}text(e){return e}}class re{strong(e){return e}em(e){return e}codespan(e){return e}del(e){return e}html(e){return e}text(e){return e}link(e,t,n){return""+n}image(e,t,n){return""+n}br(){return""}}class ie{options;renderer;textRenderer;constructor(t){this.options=t||e.defaults,this.options.renderer=this.options.renderer||new se,this.renderer=this.options.renderer,this.renderer.options=this.options,this.textRenderer=new re}static parse(e,t){return new ie(t).parse(e)}static parseInline(e,t){return new ie(t).parseInline(e)}parse(e,t=!0){let n="";for(let s=0;s<e.length;s++){const r=e[s];if(this.options.extensions&&this.options.extensions.renderers&&this.options.extensions.renderers[r.type]){const e=r,t=this.options.extensions.renderers[e.type].call({parser:this},e);if(!1!==t||!["space","hr","heading","code","table","blockquote","list","html","paragraph","text"].includes(e.type)){n+=t||"";continue}}switch(r.type){case"space":continue;case"hr":n+=this.renderer.hr();continue;case"heading":{const e=r;n+=this.renderer.heading(this.parseInline(e.tokens),e.depth,p(this.parseInline(e.tokens,this.textRenderer)));continue}case"code":{const e=r;n+=this.renderer.code(e.text,e.lang,!!e.escaped);continue}case"table":{const e=r;let t="",s="";for(let t=0;t<e.header.length;t++)s+=this.renderer.tablecell(this.parseInline(e.header[t].tokens),{header:!0,align:e.align[t]});t+=this.renderer.tablerow(s);let i="";for(let t=0;t<e.rows.length;t++){const n=e.rows[t];s="";for(let t=0;t<n.length;t++)s+=this.renderer.tablecell(this.parseInline(n[t].tokens),{header:!1,align:e.align[t]});i+=this.renderer.tablerow(s)}n+=this.renderer.table(t,i);continue}case"blockquote":{const e=r,t=this.parse(e.tokens);n+=this.renderer.blockquote(t);continue}case"list":{const e=r,t=e.ordered,s=e.start,i=e.loose;let l="";for(let t=0;t<e.items.length;t++){const n=e.items[t],s=n.checked,r=n.task;let o="";if(n.task){const e=this.renderer.checkbox(!!s);i?n.tokens.length>0&&"paragraph"===n.tokens[0].type?(n.tokens[0].text=e+" "+n.tokens[0].text,n.tokens[0].tokens&&n.tokens[0].tokens.length>0&&"text"===n.tokens[0].tokens[0].type&&(n.tokens[0].tokens[0].text=e+" "+n.tokens[0].tokens[0].text)):n.tokens.unshift({type:"text",text:e+" "}):o+=e+" "}o+=this.parse(n.tokens,i),l+=this.renderer.listitem(o,r,!!s)}n+=this.renderer.list(l,t,s);continue}case"html":{const e=r;n+=this.renderer.html(e.text,e.block);continue}case"paragraph":{const e=r;n+=this.renderer.paragraph(this.parseInline(e.tokens));continue}case"text":{let i=r,l=i.tokens?this.parseInline(i.tokens):i.text;for(;s+1<e.length&&"text"===e[s+1].type;)i=e[++s],l+="\n"+(i.tokens?this.parseInline(i.tokens):i.text);n+=t?this.renderer.paragraph(l):l;continue}default:{const e='Token with "'+r.type+'" type was not found.';if(this.options.silent)return console.error(e),"";throw new Error(e)}}}return n}parseInline(e,t){t=t||this.renderer;let n="";for(let s=0;s<e.length;s++){const r=e[s];if(this.options.extensions&&this.options.extensions.renderers&&this.options.extensions.renderers[r.type]){const e=this.options.extensions.renderers[r.type].call({parser:this},r);if(!1!==e||!["escape","html","link","image","strong","em","codespan","br","del","text"].includes(r.type)){n+=e||"";continue}}switch(r.type){case"escape":{const e=r;n+=t.text(e.text);break}case"html":{const e=r;n+=t.html(e.text);break}case"link":{const e=r;n+=t.link(e.href,e.title,this.parseInline(e.tokens,t));break}case"image":{const e=r;n+=t.image(e.href,e.title,e.text);break}case"strong":{const e=r;n+=t.strong(this.parseInline(e.tokens,t));break}case"em":{const e=r;n+=t.em(this.parseInline(e.tokens,t));break}case"codespan":{const e=r;n+=t.codespan(e.text);break}case"br":n+=t.br();break;case"del":{const e=r;n+=t.del(this.parseInline(e.tokens,t));break}case"text":{const e=r;n+=t.text(e.text);break}default:{const e='Token with "'+r.type+'" type was not found.';if(this.options.silent)return console.error(e),"";throw new Error(e)}}}return n}}class le{options;constructor(t){this.options=t||e.defaults}static passThroughHooks=new Set(["preprocess","postprocess","processAllTokens"]);preprocess(e){return e}postprocess(e){return e}processAllTokens(e){return e}}class oe{defaults={async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null};options=this.setOptions;parse=this.#e(ne.lex,ie.parse);parseInline=this.#e(ne.lexInline,ie.parseInline);Parser=ie;Renderer=se;TextRenderer=re;Lexer=ne;Tokenizer=w;Hooks=le;constructor(...e){this.use(...e)}walkTokens(e,t){let n=[];for(const s of e)switch(n=n.concat(t.call(this,s)),s.type){case"table":{const e=s;for(const s of e.header)n=n.concat(this.walkTokens(s.tokens,t));for(const s of e.rows)for(const e of s)n=n.concat(this.walkTokens(e.tokens,t));break}case"list":{const e=s;n=n.concat(this.walkTokens(e.items,t));break}default:{const e=s;this.defaults.extensions?.childTokens?.[e.type]?this.defaults.extensions.childTokens[e.type].forEach((s=>{const r=e[s].flat(1/0);n=n.concat(this.walkTokens(r,t))})):e.tokens&&(n=n.concat(this.walkTokens(e.tokens,t)))}}return n}use(...e){const t=this.defaults.extensions||{renderers:{},childTokens:{}};return e.forEach((e=>{const n={...e};if(n.async=this.defaults.async||n.async||!1,e.extensions&&(e.extensions.forEach((e=>{if(!e.name)throw new Error("extension name required");if("renderer"in e){const n=t.renderers[e.name];t.renderers[e.name]=n?function(...t){let s=e.renderer.apply(this,t);return!1===s&&(s=n.apply(this,t)),s}:e.renderer}if("tokenizer"in e){if(!e.level||"block"!==e.level&&"inline"!==e.level)throw new Error("extension level must be 'block' or 'inline'");const n=t[e.level];n?n.unshift(e.tokenizer):t[e.level]=[e.tokenizer],e.start&&("block"===e.level?t.startBlock?t.startBlock.push(e.start):t.startBlock=[e.start]:"inline"===e.level&&(t.startInline?t.startInline.push(e.start):t.startInline=[e.start]))}"childTokens"in e&&e.childTokens&&(t.childTokens[e.name]=e.childTokens)})),n.extensions=t),e.renderer){const t=this.defaults.renderer||new se(this.defaults);for(const n in e.renderer){if(!(n in t))throw new Error(`renderer '${n}' does not exist`);if("options"===n)continue;const s=n,r=e.renderer[s],i=t[s];t[s]=(...e)=>{let n=r.apply(t,e);return!1===n&&(n=i.apply(t,e)),n||""}}n.renderer=t}if(e.tokenizer){const t=this.defaults.tokenizer||new w(this.defaults);for(const n in e.tokenizer){if(!(n in t))throw new Error(`tokenizer '${n}' does not exist`);if(["options","rules","lexer"].includes(n))continue;const s=n,r=e.tokenizer[s],i=t[s];t[s]=(...e)=>{let n=r.apply(t,e);return!1===n&&(n=i.apply(t,e)),n}}n.tokenizer=t}if(e.hooks){const t=this.defaults.hooks||new le;for(const n in e.hooks){if(!(n in t))throw new Error(`hook '${n}' does not exist`);if("options"===n)continue;const s=n,r=e.hooks[s],i=t[s];le.passThroughHooks.has(n)?t[s]=e=>{if(this.defaults.async)return Promise.resolve(r.call(t,e)).then((e=>i.call(t,e)));const n=r.call(t,e);return i.call(t,n)}:t[s]=(...e)=>{let n=r.apply(t,e);return!1===n&&(n=i.apply(t,e)),n}}n.hooks=t}if(e.walkTokens){const t=this.defaults.walkTokens,s=e.walkTokens;n.walkTokens=function(e){let n=[];return n.push(s.call(this,e)),t&&(n=n.concat(t.call(this,e))),n}}this.defaults={...this.defaults,...n}})),this}setOptions(e){return this.defaults={...this.defaults,...e},this}lexer(e,t){return ne.lex(e,t??this.defaults)}parser(e,t){return ie.parse(e,t??this.defaults)}#e(e,t){return(n,s)=>{const r={...s},i={...this.defaults,...r};!0===this.defaults.async&&!1===r.async&&(i.silent||console.warn("marked(): The async option was set to true by an extension. The async: false option sent to parse will be ignored."),i.async=!0);const l=this.#t(!!i.silent,!!i.async);if(null==n)return l(new Error("marked(): input parameter is undefined or null"));if("string"!=typeof n)return l(new Error("marked(): input parameter is of type "+Object.prototype.toString.call(n)+", string expected"));if(i.hooks&&(i.hooks.options=i),i.async)return Promise.resolve(i.hooks?i.hooks.preprocess(n):n).then((t=>e(t,i))).then((e=>i.hooks?i.hooks.processAllTokens(e):e)).then((e=>i.walkTokens?Promise.all(this.walkTokens(e,i.walkTokens)).then((()=>e)):e)).then((e=>t(e,i))).then((e=>i.hooks?i.hooks.postprocess(e):e)).catch(l);try{i.hooks&&(n=i.hooks.preprocess(n));let s=e(n,i);i.hooks&&(s=i.hooks.processAllTokens(s)),i.walkTokens&&this.walkTokens(s,i.walkTokens);let r=t(s,i);return i.hooks&&(r=i.hooks.postprocess(r)),r}catch(e){return l(e)}}}#t(e,t){return n=>{if(n.message+="\nPlease report this to https://github.com/markedjs/marked.",e){const e="<p>An error occurred:</p><pre>"+c(n.message+"",!0)+"</pre>";return t?Promise.resolve(e):e}if(t)return Promise.reject(n);throw n}}}const ae=new oe;function ce(e,t){return ae.parse(e,t)}ce.options=ce.setOptions=function(e){return ae.setOptions(e),ce.defaults=ae.defaults,n(ce.defaults),ce},ce.getDefaults=t,ce.defaults=e.defaults,ce.use=function(...e){return ae.use(...e),ce.defaults=ae.defaults,n(ce.defaults),ce},ce.walkTokens=function(e,t){return ae.walkTokens(e,t)},ce.parseInline=ae.parseInline,ce.Parser=ie,ce.parser=ie.parse,ce.Renderer=se,ce.TextRenderer=re,ce.Lexer=ne,ce.lexer=ne.lex,ce.Tokenizer=w,ce.Hooks=le,ce.parse=ce;const he=ce.options,pe=ce.setOptions,ue=ce.use,ke=ce.walkTokens,ge=ce.parseInline,fe=ce,de=ie.parse,xe=ne.lex;e.Hooks=le,e.Lexer=ne,e.Marked=oe,e.Parser=ie,e.Renderer=se,e.TextRenderer=re,e.Tokenizer=w,e.getDefaults=t,e.lexer=xe,e.marked=ce,e.options=he,e.parse=fe,e.parseInline=ge,e.parser=de,e.setOptions=pe,e.use=ue,e.walkTokens=ke}));
+
+</script>
 <style>
   :root {
     --ink: #1c1a17;
@@ -1073,7 +1081,7 @@ var TurndownService = (function () {
   }
   #input:focus, #output:focus { border-color: var(--mark); box-shadow: 0 0 0 3px var(--mark-soft); }
   #input { font-family: inherit; }
-  #input > :first-child, #input > :first-child > :first-child { margin-top: 0; }
+  #input.plain-text { white-space: pre-wrap; }
   #input:empty:before {
     content: attr(data-placeholder); color: #b3aa9b; pointer-events: none;
   }
@@ -1081,7 +1089,6 @@ var TurndownService = (function () {
     font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-size: 14.5px; white-space: pre-wrap; word-wrap: break-word; color: #2b2722;
   }
-  #output em, #output i { font-style: italic; } /* never used, output is plain text */
 
   .bar { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
   button {
@@ -1105,6 +1112,10 @@ var TurndownService = (function () {
     padding: 7px 14px; white-space: nowrap; transition: opacity .12s ease;
   }
   a.coffee:hover { opacity: 0.88; }
+
+  /* Blockquote toggle */
+  .opt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+  .opt input { accent-color: var(--mark); cursor: pointer; margin: 0; }
 </style>
 </head>
 <body>
@@ -1127,11 +1138,13 @@ var TurndownService = (function () {
 
     <div class="pane">
       <div class="pane-head">
-        <h2><span class="step">2 ·</span> Markdown out</h2>
+        <h2><span class="step">2 ·</span> Output</h2>
       </div>
       <div id="output" contenteditable="false" spellcheck="false"></div>
       <div class="bar">
         <button id="copy">Copy Markdown</button>
+        <button id="copyRich" class="ghost" title="Render the Markdown back to formatted text and copy it">Copy formatted</button>
+        <label class="opt"><input type="checkbox" id="bq"> Wrap as blockquote</label>
         <span class="hint" id="status">Waiting for a paste…</span>
       </div>
     </div>
@@ -1147,79 +1160,78 @@ var TurndownService = (function () {
 </div>
 
 <script>
-  const input = document.getElementById('input');
-  const output = document.getElementById('output');
-  const status = document.getElementById('status');
-  const copyBtn = document.getElementById('copy');
-  const clearBtn = document.getElementById('clear');
-  let lastHtml = '';
+  /* Asterisker — application logic
+   *
+   * Reason for being: turn pasted rich text into true, clean Markdown.
+   * The code is arranged in the order the text travels:
+   *
+   *   clipboard HTML
+   *     → 1 INGEST      parse into an inert DOM, remove anything that could run
+   *     → 2 NORMALIZE   undo each source app's quirks (structure, then emphasis)
+   *     → 3 CONVERT     DOM → Markdown (Turndown + a few rules)
+   *     → 4 REFINE      tidy the Markdown; LaTeX → Unicode
+   *     → THE MARKDOWN  the single source of truth; everything after only reads it
+   *     → 5 EXITS       as-is · as a blockquote · rendered back to rich text
+   *     → 6 CLIPBOARD   one writer, one path, exact payloads
+   *     → 7 INTERFACE   wiring
+ *       8 FACE          presentation only; the engine never depends on it
+   */
 
-  const td = new TurndownService({
-    headingStyle: 'atx',
-    emDelimiter: '*',       // *italic*
-    strongDelimiter: '**',  // **bold**
-    bulletListMarker: '-'
-  });
-
-  // Turndown escapes any character that *could* be Markdown syntax (so its
-  // output round-trips safely): leading "1. " -> "1\. ", every "_" -> "\_",
-  // leading "-", "#", ">", "[", "]", etc. This tool has no round-trip — the
-  // source is rich text and the Markdown is the final product — so that
-  // escaping is pure noise (the reported "\." before list numbers, "\_" in
-  // snake_case). Replace it with a minimal escape that still guards the two
-  // characters this tool actually emits as syntax: * (emphasis) and ` (code).
-  td.escape = (s) => s
-    .replace(/\\/g, '\\\\')
-    .replace(/\*/g, '\\*')
-    .replace(/`/g, '\\`')
-    // Underscores: escape only at word boundaries, where a Markdown reader
-    // would treat them as emphasis (_word_ / __word__). Leave intraword ones
-    // (snake_case, file_name) untouched — those never trigger emphasis.
-    .replace(/_+/g, (m, i, str) => {
-      const before = str[i - 1], after = str[i + m.length];
-      const intraword = before && /\w/.test(before) && after && /\w/.test(after);
-      return intraword ? m : m.replace(/_/g, '\\_');
+  // ===== 1 INGEST =============================================================
+  // Parse clipboard HTML into a detached document and strip active content, once,
+  // for both the preview and the conversion: script-like elements, inline event
+  // handlers (onclick, onerror…) and javascript: URLs. Formatting is untouched.
+  function ingest(html) {
+    const doc = new DOMParser().parseFromString(html || '', 'text/html');
+    const body = doc.body;
+    body.querySelectorAll('script, iframe, object, embed, link, meta, style, base').forEach((el) => el.remove());
+    body.querySelectorAll('form').forEach((el) => el.replaceWith(...el.childNodes)); // keep its text
+    body.querySelectorAll('*').forEach((el) => {
+      for (const attr of Array.from(el.attributes)) {
+        const name = attr.name.toLowerCase();
+        const value = attr.value.replace(/[\s\u0000-\u001f]+/g, '').toLowerCase();
+        if (name.startsWith('on') || value.startsWith('javascript:')) el.removeAttribute(attr.name);
+      }
     });
+    return body;
+  }
 
-  // Word and Google Docs encode emphasis as inline CSS on <span>s
-  // (font-style:italic / font-weight:bold), NOT as <em>/<strong> tags.
-  // Turndown ignores those by default, so we rewrite the DOM first:
-  // any element carrying italic/bold styling becomes a real <em>/<strong>.
+  // ===== 2 NORMALIZE ==========================================================
+  // 2a. Structure — source-app quirks. Safe to run more than once.
+  function normalizeStructure(root) {
+    // Any source: empty spacer paragraphs/divs, so real blocks each stand alone.
+    root.querySelectorAll('p, div, o\\:p').forEach((el) => {
+      if (!el.textContent.trim() && !el.querySelector('img')) el.remove();
+    });
+    // Apple Notes: a nested list is emitted as a SIBLING of the <li> it belongs
+    // to (invalid HTML that flattens). Move it into the <li> just before it.
+    root.querySelectorAll('ul > ul, ul > ol, ol > ul, ol > ol').forEach((sub) => {
+      let li = sub.previousElementSibling;
+      while (li && li.nodeName !== 'LI') li = li.previousElementSibling;
+      if (li) li.appendChild(sub);
+    });
+    // Google Docs: each list item's text sits in <p role="presentation">, which
+    // would make a "loose" list (blank line per item) and break nesting.
+    root.querySelectorAll('li > p').forEach((p) => {
+      if (p.nextElementSibling) p.after(document.createTextNode(' '));
+      p.replaceWith(...p.childNodes);
+    });
+    // Google Docs: everything is wrapped in <b style="font-weight:normal">, which
+    // is not bold (and, being inline around blocks, leaves a gap in the preview).
+    root.querySelectorAll('b, strong').forEach((el) => {
+      if (/font-weight\s*:\s*(normal|400)/.test(el.getAttribute('style') || '')) el.replaceWith(...el.childNodes);
+    });
+  }
+
+  // 2b. Emphasis — Word and Google Docs encode bold/italic as inline CSS on
+  // <span>s, not as <strong>/<em>. Rewrite them into real tags so the converter
+  // sees them. Runs once per conversion, on the copy that gets converted.
   function normalizeEmphasis(root) {
     const isItalic = (s) => /italic|oblique/.test(s.fontStyle || '');
     const isBold = (s) => {
       const w = s.fontWeight;
       return w === 'bold' || w === 'bolder' || (parseInt(w, 10) >= 600);
     };
-    // Remove empty spacer paragraphs/divs so real blocks each stand alone.
-    root.querySelectorAll('p, div, o\\:p').forEach((el) => {
-      if (!el.textContent.trim() && !el.querySelector('img')) el.remove();
-    });
-    // Apple Notes nests lists by placing the sub-<ul>/<ol> as a SIBLING of the
-    // <li> it belongs to (a direct child of the parent list) instead of inside
-    // it — invalid HTML that flattens on conversion. Move each stray sub-list
-    // into the <li> immediately before it, producing proper nesting.
-    root.querySelectorAll('ul > ul, ul > ol, ol > ul, ol > ol').forEach((sub) => {
-      let li = sub.previousElementSibling;
-      while (li && li.nodeName !== 'LI') li = li.previousElementSibling;
-      if (li) li.appendChild(sub);
-    });
-    // Google Docs wraps each list item's text in <p role="presentation">.
-    // That paragraph makes Turndown emit a blank line between items (a "loose"
-    // list), which breaks nesting in many renderers. Unwrap any <p> sitting
-    // directly inside an <li> so items are inline and the list stays tight.
-    root.querySelectorAll('li > p').forEach((p) => {
-      if (p.nextElementSibling) p.after(document.createTextNode(' '));
-      p.replaceWith(...p.childNodes);
-    });
-    // Google Docs wraps everything in <b style="font-weight:normal"> — that
-    // outer <b> is a quirk and is NOT really bold. Unwrap such tags first.
-    root.querySelectorAll('b, strong').forEach((el) => {
-      const style = (el.getAttribute('style') || '');
-      if (/font-weight\s*:\s*(normal|400)/.test(style)) {
-        el.replaceWith(...el.childNodes);
-      }
-    });
     root.querySelectorAll('*').forEach((el) => {
       const style = el.getAttribute('style');
       if (!style) return;
@@ -1232,11 +1244,9 @@ var TurndownService = (function () {
       const bold = decl.fontWeight && isBold(decl);
       if (!ital && !bold) return;
       if (!el.textContent.trim()) return;
-      // If a whole block element (p/div/h*) is bold, convert it to a real
-      // heading element instead of an inline <strong>. This stops Turndown
-      // from fusing consecutive bold paragraphs into one line.
-      const isBlock = /^(P|DIV|H[1-6])$/.test(el.nodeName);
-      if (isBlock && bold && !ital) {
+      // A whole block that is bold becomes its own bold paragraph, so consecutive
+      // bold lines (headings in Word/Docs) don't fuse into one.
+      if (/^(P|DIV|H[1-6])$/.test(el.nodeName) && bold && !ital) {
         const h = document.createElement('p');
         h.innerHTML = '<strong>' + el.innerHTML + '</strong>';
         h.setAttribute('data-bold-block', '1');
@@ -1250,42 +1260,49 @@ var TurndownService = (function () {
     });
   }
 
-  // Drop empty spans/divs that Word/Docs inject. Empty <p>/<o:p> become a
-  // hard break marker so adjacent real paragraphs don't fuse together.
+  // ===== 3 CONVERT ============================================================
+  const TD_OPTIONS = { headingStyle: 'atx', emDelimiter: '*', strongDelimiter: '**', bulletListMarker: '-' };
+  const td = new TurndownService(TD_OPTIONS);
+  const tdCell = new TurndownService(TD_OPTIONS);   // table-cell contents (no table rule, so no re-entry)
+
+  // Turndown escapes every character that could be Markdown syntax so its output
+  // survives a round trip. Here the Markdown is the final product, so that is
+  // noise ("1\. item", "snake\_case"). Escape only what this tool itself emits
+  // as syntax — * and ` — plus underscores where they would read as emphasis
+  // (word boundaries, never inside snake_case). Backslashes stay single so
+  // pasted LaTeX reaches the math pass intact.
+  td.escape = tdCell.escape = (s) => s
+    .replace(/\*/g, '\\*')
+    .replace(/`/g, '\\`')
+    .replace(/_+/g, (m, i, str) => {
+      const before = str[i - 1], after = str[i + m.length];
+      const intraword = before && /\w/.test(before) && after && /\w/.test(after);
+      return intraword ? m : m.replace(/_/g, '\\_');
+    });
+
+  // Bold blocks marked in 2b: emit as one bold paragraph.
   td.addRule('boldBlock', {
     filter: (node) => node.nodeName === 'P' && node.getAttribute('data-bold-block') === '1',
     replacement: (content) => '\n\n**' + content.replace(/^\*\*|\*\*$/g, '').trim() + '**\n\n'
   });
+  // Empty inline wrappers Word/Docs inject contribute nothing.
   td.addRule('stripEmptyInline', {
-    filter: (node) => ['SPAN','DIV','O:P'].includes(node.nodeName)
+    filter: (node) => ['SPAN', 'DIV', 'O:P'].includes(node.nodeName)
       && !node.textContent.trim() && !node.querySelector('img'),
     replacement: () => ''
   });
+  // An empty paragraph is a paragraph break, so neighbours don't fuse.
   td.addRule('emptyPara', {
-    filter: (node) => node.nodeName === 'P'
-      && !node.textContent.trim() && !node.querySelector('img'),
+    filter: (node) => node.nodeName === 'P' && !node.textContent.trim() && !node.querySelector('img'),
     replacement: () => '\n\n'
   });
-
-  // Base Turndown has no table support, so a pasted table collapses into a
-  // stack of loose lines. Build a GitHub-flavored Markdown table instead.
-  // A dedicated instance converts each cell's inner content (to keep any
-  // bold/italic) without re-entering this table rule.
-  const tdCell = new TurndownService({
-    headingStyle: 'atx', emDelimiter: '*', strongDelimiter: '**', bulletListMarker: '-'
-  });
-  tdCell.escape = td.escape;
-  // Turndown's built-in list item indents nested content by 4 spaces and pads
-  // the marker to "-   ". Override with a tighter, more portable shape: a
-  // single space after the marker and 2-space indentation per nesting level,
-  // which is what hand-written Markdown uses and what renders most reliably.
+  // List items: one space after the marker and 2-space nesting — the shape
+  // hand-written Markdown uses and every renderer reads (Turndown's default is
+  // a padded marker and 4-space indent).
   td.addRule('tightListItem', {
     filter: 'li',
     replacement: function (content, node, options) {
-      content = content
-        .replace(/^\n+/, '')
-        .replace(/\n+$/, '\n')
-        .replace(/\n/gm, '\n  ');            // 2-space indent for nested lines
+      content = content.replace(/^\n+/, '').replace(/\n+$/, '\n').replace(/\n/gm, '\n  ');
       let prefix = options.bulletListMarker + ' ';
       const parent = node.parentNode;
       if (parent.nodeName === 'OL') {
@@ -1296,7 +1313,7 @@ var TurndownService = (function () {
       return prefix + content + (node.nextSibling && !/\n$/.test(content) ? '\n' : '');
     }
   });
-
+  // Tables: Turndown has no table support; build a GitHub-flavored table.
   td.addRule('gfmTable', {
     filter: 'table',
     replacement: function (content, node) {
@@ -1304,10 +1321,9 @@ var TurndownService = (function () {
       if (!rows.length) return '\n\n' + content + '\n\n';
       const cell = (el) => tdCell.turndown(el.innerHTML)
         .replace(/\n+/g, ' ')        // a cell is a single line
-        .replace(/\|/g, '\\|')       // escape pipes so they don't split cells
+        .replace(/\|/g, '\\|')       // a pipe must not split the cell
         .replace(/\s+/g, ' ').trim();
-      const matrix = rows.map((r) =>
-        Array.from(r.querySelectorAll(':scope > th, :scope > td')).map(cell));
+      const matrix = rows.map((r) => Array.from(r.querySelectorAll(':scope > th, :scope > td')).map(cell));
       const cols = Math.max(...matrix.map((r) => r.length));
       matrix.forEach((r) => { while (r.length < cols) r.push(''); });
       const line = (cells) => '| ' + cells.join(' | ') + ' |';
@@ -1317,159 +1333,387 @@ var TurndownService = (function () {
     }
   });
 
-  function convert(html) {
-    if (!html) return '';
-    // Parse into a detached DOM so we can normalize before converting.
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    normalizeEmphasis(doc.body);
-    let md = td.turndown(doc.body.innerHTML);
-    // Google Docs splits one emphasized phrase across several spans, so the
-    // converter emits *Physics* *and Philosophy* instead of *Physics and
-    // Philosophy*. Coalesce adjacent same-type runs separated by a space.
-    // Run repeatedly to catch 3+ split fragments.
+  // ===== 4 REFINE =============================================================
+  // 4a. Markdown produced from rich text.
+  function tidyMarkdown(md) {
+    // Google Docs splits one emphasized phrase across several spans, giving
+    // *Physics* *and Philosophy*. Join adjacent runs of the same kind.
     for (let i = 0; i < 6; i++) {
       const before = md;
       md = md.replace(/\*\*([^*\n]+)\*\*([ \t])\*\*([^*\n]+)\*\*/g, '**$1$2$3**')
              .replace(/(?<!\*)\*([^*\n]+)\*([ \t])\*([^*\n]+)\*(?!\*)/g, '*$1$2$3*');
       if (md === before) break;
     }
-    md = md.replace(/\*\*\*\*/g, '')            // empty bold artifacts
-           .replace(/\*\*[ \t]+\*\*/g, ' ')      // bolded spaces (same line only)
-           .replace(/^[ \t]*\*\*[ \t]*$/gm, '')   // stray ** on their own line
-           .replace(/[\u00a0\u2007\u202f]/g, ' ') // nbsp variants -> normal space
-           .replace(/^[ \t]+$/gm, '')             // whitespace-only lines -> empty
-           .replace(/[ \t]+\n/g, '\n')            // trailing spaces before breaks
-           .replace(/\n{3,}/g, '\n\n')            // collapse blank-line runs
-           .replace(/(\S)[ \t]{2,}/g, '$1 ')      // collapse doubles AFTER text, but keep leading indent (nested lists)
-           .trim();
-    return md;
+    return md.replace(/\*\*\*\*/g, '')              // empty bold
+             .replace(/\*\*[ \t]+\*\*/g, ' ')        // bolded space
+             .replace(/^[ \t]*\*\*[ \t]*$/gm, '')    // ** alone on a line
+             .replace(/[\u00a0\u2007\u202f]/g, ' ')  // non-breaking spaces
+             .replace(/^[ \t]+$/gm, '')              // whitespace-only lines
+             .replace(/[ \t]+\n/g, '\n')             // trailing spaces
+             .replace(/\n{3,}/g, '\n\n')             // runs of blank lines
+             .replace(/(\S)[ \t]{2,}/g, '$1 ')       // double spaces after text (indentation is kept)
+             .trim();
   }
 
-  function render(md) {
-    output.textContent = md;
-    if (md) {
-      const ital = (md.match(/(?<!\*)\*(?!\*)[^*]+\*(?!\*)/g) || []).length;
-      status.textContent = ital
-        ? `Done — ${ital} italic span${ital === 1 ? '' : 's'} found.`
-        : 'Done — no italics detected in this paste.';
-    } else {
-      status.textContent = 'Waiting for a paste…';
-    }
+  // 4b. Text that arrived with no formatting at all: only invisible repairs.
+  function tidyPlainText(t) {
+    return (t || '')
+      .replace(/\r\n?/g, '\n')                // line endings
+      .replace(/\uFEFF/g, '')                 // byte-order mark
+      .replace(/[\u200B-\u200D\u2060]/g, '')  // zero-width characters
+      .replace(/[\u00A0\u2007\u202F]/g, ' ')  // non-breaking spaces
+      .replace(/[ \t]+$/gm, '')               // trailing spaces
+      .replace(/\n{3,}/g, '\n\n')             // runs of blank lines
+      .replace(/^\n+|\n+$/g, '');             // leading/trailing blank lines
   }
 
-  // The preview box shows the raw clipboard HTML, which often begins with an
-  // empty spacer paragraph the source app inserted — that renders as a blank
-  // gap above the first line. Strip empty p/div/o:p (and any leading <br> or
-  // blank text) for display, mirroring what convert() already does for output.
-  function cleanForDisplay(html) {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    // The pasted HTML is shown live in the page, so remove anything that
-    // could run: script-like elements, inline event handlers (onclick,
-    // onerror…), and javascript: links. Formatting is left untouched.
-    doc.body.querySelectorAll('script, iframe, object, embed, link, meta, style, base, form').forEach((el) => el.remove());
-    doc.body.querySelectorAll('*').forEach((el) => {
-      for (const attr of Array.from(el.attributes)) {
-        const name = attr.name.toLowerCase();
-        const value = attr.value.replace(/[\s\u0000-\u001f]+/g, '').toLowerCase();
-        if (name.startsWith('on') || value.startsWith('javascript:')) el.removeAttribute(attr.name);
+  // --- LaTeX-ish math -> clean Unicode (best effort) ------------------------
+  const U_SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹',
+    '+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ',
+    'a':'ᵃ','b':'ᵇ','c':'ᶜ','d':'ᵈ','e':'ᵉ','f':'ᶠ','g':'ᵍ','h':'ʰ','j':'ʲ','k':'ᵏ','l':'ˡ',
+    'm':'ᵐ','o':'ᵒ','p':'ᵖ','r':'ʳ','s':'ˢ','t':'ᵗ','u':'ᵘ','v':'ᵛ','w':'ʷ','x':'ˣ','y':'ʸ','z':'ᶻ'};
+  const U_SUB = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉',
+    '+':'₊','-':'₋','=':'₌','(':'₍',')':'₎',
+    'a':'ₐ','e':'ₑ','h':'ₕ','i':'ᵢ','j':'ⱼ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','o':'ₒ','p':'ₚ',
+    'r':'ᵣ','s':'ₛ','t':'ₜ','u':'ᵤ','v':'ᵥ','x':'ₓ'};
+  const U_BB = {'R':'ℝ','N':'ℕ','Z':'ℤ','Q':'ℚ','C':'ℂ','H':'ℍ','P':'ℙ'};
+  const U_FUN = ['arcsin','arccos','arctan','sinh','cosh','tanh','sin','cos','tan','cot','sec','csc',
+    'log','ln','exp','lim','max','min','det','dim','arg','gcd','mod'];
+  const U_SYM = {
+    '\\times':'×','\\div':'÷','\\cdot':'·','\\pm':'±','\\mp':'∓','\\ast':'∗','\\star':'⋆',
+    '\\leq':'≤','\\le':'≤','\\geq':'≥','\\ge':'≥','\\neq':'≠','\\ne':'≠','\\approx':'≈',
+    '\\equiv':'≡','\\simeq':'≃','\\cong':'≅','\\sim':'∼','\\propto':'∝','\\infty':'∞',
+    '\\partial':'∂','\\nabla':'∇','\\sum':'∑','\\prod':'∏','\\int':'∫','\\oint':'∮',
+    '\\rightarrow':'→','\\to':'→','\\leftarrow':'←','\\Rightarrow':'⇒','\\Leftarrow':'⇐',
+    '\\leftrightarrow':'↔','\\mapsto':'↦','\\cdots':'⋯','\\ldots':'…','\\dots':'…','\\vdots':'⋮',
+    '\\in':'∈','\\notin':'∉','\\subset':'⊂','\\subseteq':'⊆','\\supset':'⊃','\\cup':'∪','\\cap':'∩',
+    '\\forall':'∀','\\exists':'∃','\\nexists':'∄','\\angle':'∠','\\circ':'∘','\\deg':'°',
+    '\\prime':'′','\\hbar':'ℏ','\\ell':'ℓ','\\Re':'ℜ','\\Im':'ℑ','\\aleph':'ℵ','\\emptyset':'∅',
+    '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+    '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\vartheta':'ϑ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+    '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ','\\tau':'τ','\\upsilon':'υ',
+    '\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+    '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π','\\Sigma':'Σ',
+    '\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω'
+  };
+
+  const uMapScript = (str, table) => {
+    let o = ''; for (const ch of str) { if (!(ch in table)) return null; o += table[ch]; } return o;
+  };
+  // Read a {...} group (brace-balanced) or a single token / \command at i.
+  function uReadGroup(s, i) {
+    if (s[i] === '{') {
+      let depth = 0, j = i;
+      for (; j < s.length; j++) {
+        if (s[j] === '{') depth++;
+        else if (s[j] === '}') { depth--; if (depth === 0) break; }
       }
-    });
-    // Google Docs wraps everything in <b style="font-weight:normal"
-    // id="docs-internal-guid-…">. That inline <b> wrapping block <p> children
-    // makes the browser render an empty strut line box above the first
-    // paragraph — the phantom gap. Unwrap it so the <p>s sit directly in the box.
-    doc.body.querySelectorAll('b[id^="docs-internal-guid"]').forEach((b) => {
-      b.replaceWith(...Array.from(b.childNodes));
-    });
-    doc.body.querySelectorAll('p, div, o\\:p').forEach((el) => {
-      if (!el.textContent.trim() && !el.querySelector('img')) el.remove();
-    });
-    let n = doc.body.firstChild;
-    while (n && ((n.nodeType === 1 && n.nodeName === 'BR') ||
-                 (n.nodeType === 3 && !n.nodeValue.trim()))) {
-      const next = n.nextSibling; n.remove(); n = next;
+      return { body: s.slice(i + 1, j), end: j + 1 };
     }
-    // Source apps set the first paragraph's top margin as an INLINE style,
-    // which outranks any stylesheet rule. Zero it inline (and any top padding /
-    // leading <br>) down the leading element chain so the first line hugs the
-    // box padding no matter how deeply the source nests it.
-    let f = doc.body.firstElementChild;
-    while (f) {
+    if (s[i] === '\\') {
+      let j = i + 1; while (j < s.length && /[a-zA-Z]/.test(s[j])) j++;
+      return { body: s.slice(i, j), end: j };
+    }
+    return { body: s[i] || '', end: i + 1 };
+  }
+
+  function latexToUnicode(input) {
+    let s = input;
+    s = s.replace(/\$\$|\$|\\\[|\\\]|\\\(|\\\)/g, ' ');     // drop math delimiters
+    s = s.replace(/\\\\/g, '\n');                           // LaTeX line break
+    s = s.replace(/\\(left|right|bigl|bigr|biggl|biggr|big|Big|bigg|Bigg)(?![a-zA-Z])/g, '');
+    s = s.replace(/\\[,;:!> ]/g, ' ').replace(/\\q?quad/g, '  ');
+    s = s.replace(/\\(text|mathrm|mathbf|mathit|operatorname)\s*\{([^{}]*)\}/g, '$2');
+    s = s.replace(/\\mathbb\s*\{([A-Z])\}/g, (_, c) => U_BB[c] || c);
+    s = s.replace(new RegExp('\\\\(' + U_FUN.join('|') + ')(?![a-zA-Z])', 'g'), '$1');
+    s = s.replace(/\\([%&#_${}])/g, '$1');                  // escaped specials
+
+    // Extensible arrows with a label on top (\xrightarrow{..}). Unicode can't
+    // stack a label over an arrow, so render it inline as →(label); the label
+    // is left in place to be converted by the rest of the pipeline.
+    for (const [cmd, arrow] of [['\\xrightarrow', '→'], ['\\xleftarrow', '←'], ['\\xrightleftharpoons', '⇌']]) {
+      let i = s.indexOf(cmd);
+      while (i !== -1) {
+        let p = i + cmd.length;
+        while (s[p] === ' ') p++;
+        if (s[p] === '{') {
+          const g = uReadGroup(s, p);
+          s = s.slice(0, i) + ' ' + arrow + '(' + g.body + ') ' + s.slice(g.end);
+        } else {
+          s = s.slice(0, i) + ' ' + arrow + ' ' + s.slice(p);
+        }
+        i = s.indexOf(cmd);
+      }
+    }
+
+    // superscripts / subscripts (before fractions, so fraction parts are clean)
+    const scripts = (str) => {
+      let out = '', i = 0;
+      while (i < str.length) {
+        const c = str[i];
+        if (c === '^' || c === '_') {
+          const g = uReadGroup(str, i + 1);
+          const mapped = uMapScript(g.body, c === '^' ? U_SUP : U_SUB);
+          if (mapped !== null) { out += mapped; i = g.end; continue; }
+          out += c + (g.body.length > 1 ? '(' + g.body + ')' : g.body); i = g.end; continue;
+        }
+        out += c; i++;
+      }
+      return out;
+    };
+    s = scripts(s);
+
+    // \frac{A}{B} -> A/B (parenthesize parts that contain operators)
+    const needsParen = (x) => /[+\-*/=\s^_]/.test(x.trim()) && !/^\(.*\)$/.test(x.trim());
+    const doFrac = (str) => {
+      let i = str.indexOf('\\frac');
+      while (i !== -1) {
+        let p = i + 5;
+        const num = uReadGroup(str, p); p = num.end;
+        const den = uReadGroup(str, p); p = den.end;
+        let a = doFrac(num.body), b = doFrac(den.body);
+        if (needsParen(a)) a = '(' + a + ')';
+        if (needsParen(b)) b = '(' + b + ')';
+        str = str.slice(0, i) + a + '/' + b + str.slice(p);
+        i = str.indexOf('\\frac');
+      }
+      return str;
+    };
+    s = doFrac(s);
+
+    // \sqrt{A} -> √(A)
+    let si = s.indexOf('\\sqrt');
+    while (si !== -1) {
+      let p = si + 5; while (s[p] === ' ') p++;
+      const g = uReadGroup(s, p);
+      s = s.slice(0, si) + '√(' + g.body + ')' + s.slice(g.end);
+      si = s.indexOf('\\sqrt');
+    }
+
+    // symbols & greek, longest keys first
+    for (const k of Object.keys(U_SYM).sort((a, b) => b.length - a.length)) s = s.split(k).join(U_SYM[k]);
+
+    return s.replace(/[{}]/g, '').replace(/[ \t]{2,}/g, ' ')
+            .replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')   // tidy padding inside parens (arrow labels)
+            .replace(/ ?\n ?/g, '\n').trim();
+  }
+
+  // 4c. Math. Only *delimited* math is converted, so prose (a stray _ or ^) and
+  // currency ("$5 to $10") are never touched: $$…$$, \[…\], \(…\) always; a
+  // single $…$ only when it looks like math. Code is left verbatim.
+  function unicodeMath(md) {
+    if (!/[$\\]/.test(md)) return md;
+    // Inline math. A lone letter among words ("where $a$ is…") keeps the italics
+    // that mark it as a symbol: *a*. A formula announces itself and stays plain.
+    // No asterisks are added where emphasis marks or word characters touch the
+    // letter, since there they would change its meaning (e.g. italic into bold).
+    const inline = (whole, m, at, str) => {
+      const letter = m.trim();
+      if (!/^[A-Za-z]$/.test(letter)) return latexToUnicode(m);
+      const touching = /[*_\w]/;
+      return touching.test(str[at - 1] || '') || touching.test(str[at + whole.length] || '') ? letter : '*' + letter + '*';
+    };
+    const inProse = (s) => s
+      .replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => latexToUnicode(m))
+      .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => latexToUnicode(m))
+      .replace(/\\\(([\s\S]+?)\\\)/g, inline)
+      // Inline $…$ by the usual convention for dollar math: the signs hug their
+      // content and are not glued to a word or number outside. "$c$" is math;
+      // "$5 to $10" is money. (Money that still fits, like "$5 or 5$", is caught
+      // by the last test: it starts with a digit and contains a word.)
+      .replace(/(?<![\\A-Za-z0-9$])\$(?=[^\s$])([^$\n]*?)(?<=[^\s\\])\$(?![A-Za-z0-9$])/g, (whole, m, at, str) =>
+        (!/[\\^_{}]/.test(m) && /^\d/.test(m) && /[A-Za-z]{2}/.test(m)) ? whole : inline(whole, m, at, str))
+      // Loosely spaced inline math, recognised by its LaTeX.
+      .replace(/(?<!\\)\$([^$\n]+?)(?<!\\)\$/g, (whole, m) => /[\\^_{}]/.test(m) ? latexToUnicode(m) : whole);
+    return md.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((seg, i) => (i % 2 ? seg : inProse(seg))).join('');
+  }
+
+  // ----- The pipeline, end to end --------------------------------------------
+  // Rich text in → { preview: what to show in the paste box, markdown: the truth }.
+  function process(html) {
+    const body = ingest(html);
+    normalizeStructure(body);
+    const preview = previewHtml(body);          // taken before 2b rewrites emphasis
+    normalizeEmphasis(body);
+    const markdown = unicodeMath(tidyMarkdown(td.turndown(body.innerHTML)));
+    return { preview, markdown };
+  }
+  // Unformatted text in → Markdown.
+  function fromPlainText(text) { return unicodeMath(tidyPlainText(text)); }
+
+  // The paste box shows the ingested, structurally-normalized source. Display
+  // only: remove leading blank space so the first line sits at the top of the box
+  // (source apps put the first block's top margin in an inline style).
+  function previewHtml(body) {
+    const view = body.cloneNode(true);
+    const blank = (n) => n && ((n.nodeType === 1 && n.nodeName === 'BR') || (n.nodeType === 3 && !n.nodeValue.trim()));
+    const trimLeading = (el) => { while (blank(el.firstChild)) el.firstChild.remove(); };
+    // Walk down only while each element truly begins with its first child, so
+    // nothing after real content (e.g. the spacing behind a list number) is touched.
+    const lead = (el) => (el.firstChild && el.firstChild === el.firstElementChild ? el.firstElementChild : null);
+    trimLeading(view);
+    for (let f = lead(view); f; f = lead(f)) {
       f.style.marginTop = '0';
       f.style.paddingTop = '0';
-      let c = f.firstChild;
-      while (c && ((c.nodeType === 1 && c.nodeName === 'BR') ||
-                   (c.nodeType === 3 && !c.nodeValue.trim()))) {
-        const nx = c.nextSibling; c.remove(); c = nx;
-      }
-      f = f.firstElementChild;
+      trimLeading(f);
     }
-    return doc.body.innerHTML;
+    return view.innerHTML;
   }
+
+  // ===== 5 EXITS ==============================================================
+  // Every exit reads the Markdown; none of them changes it.
+
+  // As a blockquote: "> " before every line (blank lines become ">"), so the
+  // passage stays one continuous quote.
+  function asBlockquote(md) {
+    if (!md.trim()) return '';
+    return md.split('\n').map((line) => (line.length ? '> ' + line : '>')).join('\n');
+  }
+
+  // As rich text: the reverse trip, Markdown → HTML.
+  const renderRich = (md) => window.marked.parse(md, { gfm: true });
+
+  // Paste spacing. The ONLY place that knows about a destination app, and the
+  // rule is measured, not assumed (see asterisker-paste-probe.html, case I):
+  //   • Apple Notes discards CSS margins and shows a gap only for a real empty line.
+  //   • Word honors margins, and adds spacing of its own around lists.
+  // So: flatten every block's own spacing (including Word's list spacing), then
+  // put exactly one empty paragraph between neighbouring blocks. Both apps then
+  // show one even gap between paragraphs, before lists and after lists.
+  function spaceForPaste(html) {
+    const body = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html').body;
+    const doc = body.ownerDocument;
+    const FLAT = 'margin:0;mso-margin-top-alt:0;mso-margin-bottom-alt:0';
+    // Drop the whitespace between blocks, so the markup is exactly the measured shape.
+    const walker = doc.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const between = [];
+    while (walker.nextNode()) {
+      const t = walker.currentNode;
+      if (t.nodeValue.trim()) continue;
+      const isBlockList = (n) => n && /^(UL|OL)$/.test(n.nodeName);
+      if (/^(BODY|UL|OL|BLOCKQUOTE|TABLE|THEAD|TBODY|TR)$/.test(t.parentNode.nodeName)
+          || isBlockList(t.previousSibling) || isBlockList(t.nextSibling)) between.push(t);
+    }
+    between.forEach((t) => t.remove());
+    body.querySelectorAll('p, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, table')
+        .forEach((el) => el.setAttribute('style', FLAT));
+    const gap = () => {
+      const p = doc.createElement('p');
+      p.setAttribute('style', 'margin:0');
+      p.innerHTML = '&nbsp;';
+      return p;
+    };
+    const spread = (container) => Array.from(container.children).forEach((el, i) => {
+      if (el.nodeName === 'BLOCKQUOTE') spread(el);   // paragraphs inside a quote need gaps too
+      if (i) el.before(gap());
+    });
+    spread(body);
+    return body.innerHTML;
+  }
+
+  // ===== 6 CLIPBOARD ==========================================================
+  // One writer for every exit. It answers the browser's own copy event with the
+  // exact payload, which works the same on a local file and on a hosted page and
+  // never serializes on-screen elements (so no fonts or colours ride along).
+  // The asynchronous clipboard API is only a fallback. Resolves true on success.
+  async function writeClipboard(payload) {
+    let wrote = false;
+    const onCopy = (e) => {
+      e.preventDefault();
+      for (const [type, value] of Object.entries(payload)) e.clipboardData.setData(type, value);
+      wrote = true;
+    };
+    const sel = window.getSelection();
+    const saved = Array.from({ length: sel.rangeCount }, (_, i) => sel.getRangeAt(i));
+    const holder = document.createElement('span');   // some browsers only fire "copy" when something is selected
+    holder.textContent = '\u00A0';
+    holder.style.cssText = 'position:fixed;left:-9999px;top:0;';
+    document.body.appendChild(holder);
+    document.addEventListener('copy', onCopy);
+    try {
+      const r = document.createRange(); r.selectNodeContents(holder);
+      sel.removeAllRanges(); sel.addRange(r);
+      document.execCommand('copy');
+    } catch (e) { /* fall through */ }
+    document.removeEventListener('copy', onCopy);
+    sel.removeAllRanges(); saved.forEach((r) => sel.addRange(r));
+    holder.remove();
+    if (wrote) return true;
+    try {
+      if (navigator.clipboard && window.ClipboardItem) {
+        const item = {};
+        for (const [type, value] of Object.entries(payload)) item[type] = new Blob([value], { type });
+        await navigator.clipboard.write([new ClipboardItem(item)]);
+        return true;
+      }
+    } catch (e) { /* fall through */ }
+    try { await navigator.clipboard.writeText(payload['text/plain']); return true; } catch (e) { return false; }
+  }
+
+  // ===== 7 INTERFACE ==========================================================
+  const input = document.getElementById('input');
+  const output = document.getElementById('output');
+  const status = document.getElementById('status');
+  const copyBtn = document.getElementById('copy');
+  const copyRichBtn = document.getElementById('copyRich');
+  const clearBtn = document.getElementById('clear');
+  const bq = document.getElementById('bq');
+
+  let markdown = '';   // the truth
+  let shown = '';      // the truth as currently displayed (blockquoted or not)
+
+  function show() {
+    shown = bq.checked ? asBlockquote(markdown) : markdown;
+    output.textContent = shown;
+    status.textContent = '';
+    document.dispatchEvent(new CustomEvent('asterisker:show', { detail: { markdown, shown } }));
+  }
+  function setMarkdown(md) { markdown = md; show(); }
 
   input.addEventListener('paste', (e) => {
     const html = e.clipboardData.getData('text/html');
     const text = e.clipboardData.getData('text/plain');
+    e.preventDefault();
     if (html) {
-      e.preventDefault();
-      // Show the rich text for reference; convert from the RAW clipboard html
-      // (the browser would otherwise strip inline styles on re-read).
-      input.innerHTML = cleanForDisplay(html);
-      lastHtml = html;
-      render(convert(html));
+      const result = process(html);        // read the clipboard's own HTML, not the box
+      input.classList.remove('plain-text');
+      input.innerHTML = result.preview;
+      setMarkdown(result.markdown);
     } else {
-      e.preventDefault();
+      input.classList.add('plain-text');
       input.textContent = text;
-      lastHtml = '';
-      render((text || '').replace(/\n{3,}/g, '\n\n').trim());
+      setMarkdown(fromPlainText(text));
     }
   });
+  // Hand edits in the box: convert what the box now holds (plain text stays plain text).
+  input.addEventListener('input', () => setMarkdown(
+    input.classList.contains('plain-text') ? fromPlainText(input.innerText) : process(input.innerHTML).markdown));
+  bq.addEventListener('change', show);
+  clearBtn.addEventListener('click', () => { input.innerHTML = ''; input.classList.remove('plain-text'); setMarkdown(''); input.focus(); });
 
-  // If the user edits the box by hand afterward, fall back to its current DOM.
-  input.addEventListener('input', () => {
-    lastHtml = '';
-    render(convert(input.innerHTML));
-  });
+  async function copyOut(button, label, payload) {
+    if (!shown) { status.textContent = 'Nothing to copy yet.'; return; }
+    if (!(await writeClipboard(payload(shown)))) { status.textContent = 'Copy failed — try again.'; return; }
+    button.textContent = 'Copied ✓';
+    button.classList.add('copied');
+    setTimeout(() => { button.textContent = label; button.classList.remove('copied'); }, 1400);
+  }
+  // Copy: the Markdown, as what it is — plain text, and nothing else.
+  copyBtn.addEventListener('click', () => copyOut(copyBtn, 'Copy Markdown', (md) => ({ 'text/plain': md })));
+  // Copy formatted: the same Markdown rendered to rich text (Markdown as the plain fallback).
+  copyRichBtn.addEventListener('click', () => copyOut(copyRichBtn, 'Copy formatted',
+    (md) => ({ 'text/html': spaceForPaste(renderRich(md)), 'text/plain': md })));
 
-  clearBtn.addEventListener('click', () => {
-    input.innerHTML = '';
-    render('');
-    input.focus();
-  });
-
-  copyBtn.addEventListener('click', async () => {
-    const md = output.textContent;
-    if (!md) { status.textContent = 'Nothing to copy yet.'; return; }
-    // Escape for HTML, then wrap each line in a <div> (blank lines as <br>).
-    // Providing a clean text/html alongside text/plain stops Apple Notes from
-    // auto-formatting the paste as a grey monospace code block.
-    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const htmlVersion = md.split('\n')
-      .map(line => line.trim() === '' ? '<br>' : '<div>' + esc(line) + '</div>')
-      .join('');
-    let ok = false;
-    try {
-      if (navigator.clipboard && window.ClipboardItem) {
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            'text/plain': new Blob([md], { type: 'text/plain' }),
-            'text/html': new Blob([htmlVersion], { type: 'text/html' })
-          })
-        ]);
-        ok = true;
-      }
-    } catch (e) { ok = false; }
-    if (!ok) {
-      try { await navigator.clipboard.writeText(md); ok = true; } catch (e) {}
-    }
-    if (!ok) {
-      const r = document.createRange(); r.selectNodeContents(output);
-      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-      document.execCommand('copy'); s.removeAllRanges();
-    }
-    copyBtn.textContent = 'Copied ✓';
-    copyBtn.classList.add('copied');
-    setTimeout(() => { copyBtn.textContent = 'Copy Markdown'; copyBtn.classList.remove('copied'); }, 1400);
+  // ===== 8 FACE ===============================================================
+  // Presentation only. Nothing above depends on anything below.
+  document.addEventListener('asterisker:show', (e) => {
+    const shown = e.detail.shown;
+    if (!shown) { status.textContent = 'Waiting for a paste…'; return; }
+    const ital = (shown.match(/(?<!\*)\*(?!\*)[^*]+\*(?!\*)/g) || []).length;
+    const bits = [];
+    if (ital) bits.push(`${ital} italic${ital === 1 ? '' : 's'}`);
+    if (bq.checked) bits.push('blockquoted');
+    status.textContent = bits.length ? 'Done — ' + bits.join(', ') + '.' : 'Done.';
   });
 </script>
 </body>
