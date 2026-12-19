@@ -1277,9 +1277,10 @@ var TurndownService = (function () {
       && !node.textContent.trim() && !node.querySelector('img'),
     replacement: () => ''
   });
-  // An empty paragraph is a paragraph break, so neighbours don't fuse.
+  // An empty paragraph is a paragraph break, so neighbours don't fuse. An empty
+  // heading is the same, never a bare "#".
   td.addRule('emptyPara', {
-    filter: (node) => node.nodeName === 'P' && !node.textContent.trim() && !node.querySelector('img'),
+    filter: (node) => /^(P|H[1-6])$/.test(node.nodeName) && !node.textContent.trim() && !node.querySelector('img'),
     replacement: () => '\n\n'
   });
   // List items: one space after the marker and 2-space nesting — the shape
@@ -1656,6 +1657,45 @@ var TurndownService = (function () {
   }
   function setMarkdown(md) { markdown = md; show(); }
 
+  // Undo and redo. The box is filled by script (a paste, Clear), which the
+  // browser's own undo cannot see, so the box keeps its own trail: one step per
+  // paste, per Clear and per burst of typing. Each step holds the box and its
+  // Markdown exactly as they were, so going back never re-derives anything.
+  const trail = [{ html: '', plain: false, md: '' }];
+  let here = 0, settling = 0;
+  function remember() {
+    clearTimeout(settling); settling = 0;
+    const now = { html: input.innerHTML, plain: input.classList.contains('plain-text'), md: markdown };
+    const was = trail[here];
+    if (now.html === was.html && now.plain === was.plain && now.md === was.md) return;
+    trail.splice(here + 1, trail.length, now);          // a new step drops any redo ahead of it
+    if (trail.length > 100) trail.shift();
+    here = trail.length - 1;
+  }
+  function travel(by) {
+    if (settling) remember();                           // keep typing that has not settled yet
+    const to = trail[here + by];
+    if (!to) return;
+    here += by;
+    input.innerHTML = to.html;
+    input.classList.toggle('plain-text', to.plain);
+    setMarkdown(to.md);
+    if (document.activeElement === input) {             // cursor to the end of what came back
+      const sel = window.getSelection(); sel.selectAllChildren(input); sel.collapseToEnd();
+    }
+  }
+  // Anywhere on the page, since after Clear or a paste the cursor may not be in the box.
+  const onMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  document.addEventListener('keydown', (e) => {
+    if (!(onMac ? e.metaKey : e.ctrlKey) || e.altKey) return;
+    const key = e.key.toLowerCase();
+    const undo = key === 'z' && !e.shiftKey;
+    const redo = (key === 'z' && e.shiftKey) || (key === 'y' && !onMac);
+    if (!undo && !redo) return;
+    e.preventDefault();
+    travel(undo ? -1 : 1);
+  });
+
   input.addEventListener('paste', (e) => {
     const html = e.clipboardData.getData('text/html');
     const text = e.clipboardData.getData('text/plain');
@@ -1670,12 +1710,15 @@ var TurndownService = (function () {
       input.textContent = text;
       setMarkdown(fromPlainText(text));
     }
+    remember();
   });
   // Hand edits in the box: convert what the box now holds (plain text stays plain text).
-  input.addEventListener('input', () => setMarkdown(
-    input.classList.contains('plain-text') ? fromPlainText(input.innerText) : process(input.innerHTML).markdown));
+  input.addEventListener('input', () => {
+    setMarkdown(input.classList.contains('plain-text') ? fromPlainText(input.innerText) : process(input.innerHTML).markdown);
+    clearTimeout(settling); settling = setTimeout(remember, 400);
+  });
   bq.addEventListener('change', show);
-  clearBtn.addEventListener('click', () => { input.innerHTML = ''; input.classList.remove('plain-text'); setMarkdown(''); input.focus(); });
+  clearBtn.addEventListener('click', () => { input.innerHTML = ''; input.classList.remove('plain-text'); setMarkdown(''); input.focus(); remember(); });
 
   async function copyOut(button, label, payload) {
     if (!shown) { status.textContent = 'Nothing to copy yet.'; return; }
