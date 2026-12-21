@@ -1482,6 +1482,25 @@ var TurndownService = (function () {
     });
   }
 
+  // 2d. Raised and lowered text — the 2 of c², the 0 of E₀, a footnote mark. Markdown
+  // has no way to raise or lower text, so without this the character simply drops
+  // to the line and "c squared" turns into "c2". It is written with the same
+  // Unicode characters the formulas use. Sources mark it with <sup>/<sub> or
+  // with a vertical-align style.
+  function normalizeScripts(root) {
+    const kind = (el) => {
+      if (el.nodeName === 'SUP') return '^';
+      if (el.nodeName === 'SUB') return '_';
+      const v = /(?:^|;)\s*vertical-align\s*:\s*(super|sub)\b/i.exec(el.getAttribute('style') || '');
+      return v ? (v[1].toLowerCase() === 'super' ? '^' : '_') : '';
+    };
+    Array.from(root.querySelectorAll('sup, sub, [style*="vertical-align"]')).forEach((el) => {
+      const mark = kind(el), text = el.textContent.trim();
+      if (!mark || !text || !root.contains(el) || el.querySelector('img, table, p, div, li')) return;
+      el.replaceWith(latexToUnicode(mark + '{' + text + '}'));
+    });
+  }
+
   // ===== 3 CONVERT ============================================================
   const TD_OPTIONS = { headingStyle: 'atx', emDelimiter: '*', strongDelimiter: '**', bulletListMarker: '-', codeBlockStyle: 'fenced' };
   const td = new TurndownService(TD_OPTIONS);
@@ -1761,6 +1780,7 @@ var TurndownService = (function () {
     const body = ingest(html);
     normalizeStructure(body);
     const preview = previewHtml(body);          // taken before 2b rewrites emphasis
+    normalizeScripts(body);
     normalizeCode(body);
     normalizeEmphasis(body);
     const markdown = unicodeMath(tidyMarkdown(td.turndown(body.innerHTML)));
