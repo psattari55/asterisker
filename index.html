@@ -1222,7 +1222,79 @@ var TurndownService = (function () {
         if (name.startsWith('on') || value.startsWith('javascript:')) el.removeAttribute(attr.name);
       }
     });
+    wordEquations(body);
+    // A picture that lives inside the clipboard (data:) or on the user's own disk
+    // (file:) cannot travel in Markdown: it would arrive as a wall of code, or as
+    // a private path. Only a picture with a web address is kept.
+    body.querySelectorAll('img').forEach((img) => {
+      if (!/^https?:/i.test((img.getAttribute('src') || '').trim())) img.replaceWith(img.getAttribute('alt') || '');
+    });
     return body;
+  }
+
+  // Word: an equation is copied twice. The real one (Word's own math markup) sits
+  // in a comment that only Word reads; after it comes a picture of it for everyone
+  // else. The markup is read here and written as delimited LaTeX, so the equation
+  // takes the same road as any other ($…$ → Unicode); the picture is dropped.
+  function mathMarkupToLatex(root) {
+    const name = (n) => n.nodeName.toLowerCase();
+    const parts = (n, tag) => Array.from(n.children).filter((c) => name(c) === 'm:' + tag);
+    const all = (n) => Array.from(n.children).map(walk).join('');
+    const part = (n, tag) => parts(n, tag).map(all).join('');
+    const setting = (n, tag, fallback) => {
+      const el = n.querySelector('m\\:' + tag);
+      const value = el && el.getAttribute('m:val');
+      return value == null ? fallback : value;
+    };
+    function walk(n) {
+      const tag = name(n);
+      if (tag === 'm:r') return n.textContent.replace(/\s+/g, ' ').replace(/ ?([=≠≈≤≥<>]) ?/g, ' $1 ');
+      if (/^m:\w+pr$/.test(tag)) return '';                                  // settings, not content
+      switch (tag) {
+        case 'm:ssub': return part(n, 'e') + '_{' + part(n, 'sub') + '}';
+        case 'm:ssup': return part(n, 'e') + '^{' + part(n, 'sup') + '}';
+        case 'm:ssubsup': return part(n, 'e') + '_{' + part(n, 'sub') + '}^{' + part(n, 'sup') + '}';
+        case 'm:spre': return '_{' + part(n, 'sub') + '}^{' + part(n, 'sup') + '}' + part(n, 'e');
+        case 'm:f': return '\\frac{' + part(n, 'num') + '}{' + part(n, 'den') + '}';
+        case 'm:rad': return '\\sqrt{' + part(n, 'e') + '}';
+        case 'm:d': return setting(n, 'begchr', '(') + parts(n, 'e').map(all).join(setting(n, 'sepchr', '|')) + setting(n, 'endchr', ')');
+        case 'm:nary': {
+          const sub = part(n, 'sub'), sup = part(n, 'sup');
+          return setting(n, 'chr', '∫') + (sub ? '_{' + sub + '}' : '') + (sup ? '^{' + sup + '}' : '') + ' ' + part(n, 'e');
+        }
+        case 'm:func': return part(n, 'fname') + ' ' + part(n, 'e');
+        case 'm:limlow': return part(n, 'e') + '_{' + part(n, 'lim') + '}';
+        case 'm:limupp': return part(n, 'e') + '^{' + part(n, 'lim') + '}';
+        case 'm:eqarr': return parts(n, 'e').map(all).join('; ');
+        case 'm:m': return '[' + parts(n, 'mr').map((row) => parts(row, 'e').map(all).join(', ')).join('; ') + ']';
+        default: return all(n);
+      }
+    }
+    return all(root).replace(/\s+/g, ' ').trim();
+  }
+  function wordEquations(body) {
+    const comments = [];
+    const walker = body.ownerDocument.createTreeWalker(body, NodeFilter.SHOW_COMMENT);
+    while (walker.nextNode()) if (/^\[if gte msEquation/i.test(walker.currentNode.data)) comments.push(walker.currentNode);
+    comments.forEach((comment) => {
+      const markup = comment.data.replace(/^\[if[^\]]*\]>/, '').replace(/<!\[endif\]$/, '');
+      const math = new DOMParser().parseFromString('<body>' + markup + '</body>', 'text/html').body;
+      const latex = mathMarkupToLatex(math);
+      if (!latex) return;
+      // The picture that follows: everything from "[if !msEquation]" to its "[endif]".
+      let next = comment.nextSibling;
+      while (next && next.nodeType === 3 && !next.nodeValue.trim()) next = next.nextSibling;
+      if (next && next.nodeType === 8 && /^\[if !msEquation\]/i.test(next.data)) {
+        while (next) {
+          const after = next.nextSibling, last = next.nodeType === 8 && /^\[endif\]/i.test(next.data);
+          next.remove();
+          if (last) break;
+          next = after;
+        }
+      }
+      const mark = math.querySelector('m\\:omathpara') ? '$$' : '$';     // a formula on its own line, or within one
+      comment.replaceWith(mark + latex + mark);
+    });
   }
 
   // Some phones hand over the clipboard's HTML decoded with the wrong character
