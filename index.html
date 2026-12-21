@@ -1144,6 +1144,7 @@ var TurndownService = (function () {
   /* Opened from the Home Screen there are no browser bars, so the page itself meets the
      status bar and the screen's rounded corners, and leaves them room. */
   html.standalone body { grid-template-rows: auto minmax(0, 1fr) auto; }
+  /* Browser values are 14px above the brand and 16px below the last line; these add a few pixels. */
   html.standalone .topbar { padding-top: 28px; padding-bottom: 12px; }
   html.standalone .statusbar { padding: 12px 22px 20px; }
   @media (prefers-reduced-motion: reduce) { .track, .track::after { transition: none; } }
@@ -1249,6 +1250,31 @@ var TurndownService = (function () {
     root.querySelectorAll('p, div, o\\:p').forEach((el) => {
       if (!el.textContent.trim() && !el.querySelector('img')) el.remove();
     });
+    // Gemini: part of a table, selected without its edges, arrives as loose spans
+    // with no table around them. Each span still says where it sat (block, row,
+    // column), so the rows are rebuilt. A slice that starts below the heading row
+    // gets an empty heading, because its own first row is data.
+    const place = (el) => {
+      const m = /^(\d+(?:,\d+)*),(\d+),(\d+),\d+$/.exec(el.getAttribute('data-path-to-node') || '');
+      return m && { block: m[1], row: +m[2], col: +m[3] };
+    };
+    const loose = Array.from(root.children);
+    const strayText = Array.from(root.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim());
+    if (loose.length > 1 && !strayText && loose.every((el) => el.nodeName === 'SPAN' && place(el))) {
+      const spots = loose.map(place);
+      const cells = new Set(spots.map((s) => s.row + ',' + s.col));
+      if (spots.every((s) => s.block === spots[0].block) && cells.size > 1) {
+        const doc = root.ownerDocument, table = doc.createElement('table'), body = doc.createElement('tbody');
+        const width = Math.max(...spots.map((s) => s.col)) + 1;
+        const rows = [...new Set(spots.map((s) => s.row))].sort((a, b) => a - b);
+        const addRow = (kind) => { const tr = doc.createElement('tr'); for (let c = 0; c < width; c++) tr.appendChild(doc.createElement(kind)); body.appendChild(tr); return tr; };
+        if (rows[0] > 0) addRow('th');
+        const made = new Map(rows.map((r) => [r, addRow('td')]));
+        loose.forEach((el, i) => made.get(spots[i].row).children[spots[i].col].appendChild(el));
+        table.appendChild(body);
+        root.replaceChildren(table);
+      }
+    }
     // Apple Notes: a nested list is emitted as a SIBLING of the <li> it belongs
     // to (invalid HTML that flattens). Move it into the <li> just before it.
     root.querySelectorAll('ul > ul, ul > ol, ol > ul, ol > ol').forEach((sub) => {
