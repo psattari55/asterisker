@@ -1354,6 +1354,19 @@ var TurndownService = (function () {
       while (li && li.nodeName !== 'LI') li = li.previousElementSibling;
       if (li) li.appendChild(sub);
     });
+    // ChatGPT: each list item's text sits inside wrapper boxes (li > div > div > p).
+    // A box that is the item's only content is opened, so the rule below sees the text.
+    for (let box; (box = Array.from(root.querySelectorAll('li > div')).find((d) =>
+      d.parentNode.children.length === 1 && !Array.from(d.parentNode.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim())));) {
+      box.replaceWith(...box.childNodes);
+    }
+    // Any source: a heading that is bold from end to end. A heading is already
+    // strong, so the bold says nothing and would only add ** to the line.
+    root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((h) => {
+      const size = (el) => el.textContent.replace(/\s+/g, '').length;
+      const outer = Array.from(h.querySelectorAll('b, strong')).filter((el) => !el.parentElement.closest('b, strong'));
+      if (outer.length && outer.reduce((n, el) => n + size(el), 0) === size(h)) outer.forEach((el) => el.replaceWith(...el.childNodes));
+    });
     // Google Docs: each list item's text sits in <p role="presentation">, which
     // would make a "loose" list (blank line per item) and break nesting.
     root.querySelectorAll('li > p').forEach((p) => {
@@ -1735,6 +1748,8 @@ var TurndownService = (function () {
     // symbols & greek, longest keys first
     for (const k of Object.keys(U_SYM).sort((a, b) => b.length - a.length)) s = s.split(k).join(U_SYM[k]);
 
+    // One space each side of an equals sign and its relatives, as a formula is set.
+    s = s.replace(/[ \t]*(?<![:<>!=])([=≈≠≤≥])(?![=>])[ \t]*/g, ' $1 ');
     return s.replace(/[{}]/g, '').replace(/[ \t]{2,}/g, ' ')
             .replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')   // tidy padding inside parens (arrow labels)
             .replace(/ ?\n ?/g, '\n').trim();
